@@ -2,6 +2,7 @@
 
 "use client";
 
+import * as React from 'react';
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -181,7 +182,7 @@ export default function RemindersPage() {
                     </Card>
                 </div>
                 <div className="md:col-span-1">
-                     <Card className="shadow-lg p-4 flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+                     <Card className="shadow-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div className="text-center sm:text-left">
                             <p className="text-5xl font-bold font-headline">{date ? format(date, 'd') : '--'}</p>
                             <p className="text-md text-muted-foreground">{date ? format(date, 'MMMM yyyy') : 'No date selected'}</p>
