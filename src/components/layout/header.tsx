@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
@@ -16,7 +17,7 @@ import {
 import { Logo } from '@/components/logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, LogOut, User as UserIcon, Menu } from 'lucide-react';
+import { LayoutDashboard, LogOut, User as UserIcon, Menu, Bell, CheckCircle } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import {
   Sheet,
@@ -24,7 +25,10 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import React from 'react';
-import { useSidebar } from '../ui/sidebar';
+import { useReminders } from '@/hooks/use-reminders';
+import { format } from 'date-fns';
+import { Checkbox } from '../ui/checkbox';
+import { ScrollArea } from '../ui/scroll-area';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -35,10 +39,13 @@ const navLinks = [
 
 export function Header() {
   const { user, signOut, loading } = useAuth();
+  const { reminders, toggleReminder } = useReminders();
   const pathname = usePathname();
   const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
+  const pendingReminders = reminders.filter(r => !r.completed);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -80,6 +87,46 @@ export function Header() {
           {!loading && (
             <>
               {user ? (
+                <>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="relative">
+                      <Bell className="h-5 w-5" />
+                      {pendingReminders.length > 0 && (
+                        <span className="absolute top-2 right-2.5 block h-2 w-2 rounded-full bg-red-500" />
+                      )}
+                      <span className="sr-only">Notifications</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-80" align="end">
+                    <DropdownMenuLabel>Pending Reminders</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <ScrollArea className="h-64">
+                       {pendingReminders.length > 0 ? (
+                          pendingReminders.map(reminder => (
+                            <DropdownMenuItem key={reminder.id} onSelect={(e) => e.preventDefault()} className="flex items-start gap-3">
+                               <Checkbox
+                                  checked={reminder.completed}
+                                  onCheckedChange={() => toggleReminder(reminder.id)}
+                                  className="mt-1"
+                                />
+                                <div className="grid gap-1">
+                                  <p className="font-semibold">{reminder.title}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {format(reminder.date, 'MMM d')} at {reminder.time}
+                                  </p>
+                                </div>
+                            </DropdownMenuItem>
+                          ))
+                       ) : (
+                          <div className="p-4 text-center text-sm text-muted-foreground">
+                            No pending reminders.
+                          </div>
+                       )}
+                    </ScrollArea>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-10 w-10 rounded-full">
@@ -118,6 +165,7 @@ export function Header() {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                </>
               ) : (
                 <div className="hidden md:flex items-center gap-2">
                   <Button variant="ghost" asChild>

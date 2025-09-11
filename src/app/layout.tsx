@@ -10,6 +10,7 @@ import {Footer} from '@/components/layout/footer';
 import {ChatWidget} from '@/components/chat-widget';
 import { usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/header';
+import { ReminderProvider } from '@/contexts/reminder-context';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -40,6 +41,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased', poppins.variable)}>
         <AuthProvider>
+          <ReminderProvider>
             {!isDashboardRoute && <Header />}
             <main className="min-h-screen">
                 {isDashboardRoute ? (
@@ -53,6 +55,7 @@ export default function RootLayout({
             {!isDashboardRoute && <Footer />}
             <Toaster />
             <ChatWidget />
+          </ReminderProvider>
         </AuthProvider>
       </body>
     </html>

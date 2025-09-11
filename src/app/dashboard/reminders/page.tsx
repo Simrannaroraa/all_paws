@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from 'react';
@@ -12,21 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
 import { format, isSameDay } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { CalendarCheck, PlusCircle, Trash2 } from 'lucide-react';
-
-interface Reminder {
-    id: string;
-    title: string;
-    time: string;
-    description: string;
-    completed: boolean;
-    date: Date;
-}
+import { CalendarCheck, PlusCircle, Trash2, PawPrint } from 'lucide-react';
+import { useReminders } from '@/hooks/use-reminders';
 
 export default function RemindersPage() {
     const [date, setDate] = useState<Date | undefined>(new Date());
-    const [reminders, setReminders] = useState<Reminder[]>([]);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const { reminders, addReminder, toggleReminder, deleteReminder } = useReminders();
     
     // Form state for new reminder
     const [newTitle, setNewTitle] = useState('');
@@ -38,16 +31,14 @@ export default function RemindersPage() {
     const handleAddReminder = () => {
         if (!newTitle || !newTime || !date) return;
 
-        const newReminder: Reminder = {
+        addReminder({
             id: crypto.randomUUID(),
             title: newTitle,
             time: newTime,
             description: newDescription,
             completed: false,
             date: date,
-        };
-
-        setReminders(prev => [...prev, newReminder]);
+        });
 
         // Reset form and close dialog
         setNewTitle('');
@@ -55,14 +46,8 @@ export default function RemindersPage() {
         setNewDescription('');
         setIsDialogOpen(false);
     };
-    
-    const toggleReminder = (id: string) => {
-        setReminders(reminders.map(r => r.id === id ? { ...r, completed: !r.completed } : r));
-    };
 
-    const deleteReminder = (id: string) => {
-        setReminders(reminders.filter(r => r.id !== id));
-    };
+    const datesWithReminders = reminders.map(r => r.date);
 
     return (
         <div className="space-y-8">
@@ -84,6 +69,19 @@ export default function RemindersPage() {
                                 selected={date}
                                 onSelect={setDate}
                                 className="rounded-md"
+                                components={{
+                                    Day: ({ date, ...props }) => {
+                                        const hasReminder = datesWithReminders.some(d => isSameDay(d, date));
+                                        return (
+                                            <div className="relative">
+                                                <props.day date={date} {...props} />
+                                                {hasReminder && (
+                                                    <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />
+                                                )}
+                                            </div>
+                                        );
+                                    }
+                                }}
                             />
                         </CardContent>
                     </Card>
