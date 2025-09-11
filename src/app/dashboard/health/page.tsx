@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { petCareAIRecommendations, PetCareAIRecommendationsOutput } from '@/ai/flows/pet-care-ai-recommendations';
-import { Loader2, Sparkles, Upload, FileHeart } from 'lucide-react';
+import { petPhotoHealthAnalysis, PetPhotoHealthAnalysisOutput } from '@/ai/flows/pet-photo-health-analysis';
+import { Loader2, Sparkles, Upload, FileHeart, Stethoscope, HeartPulse, CheckCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import Image from "next/image";
@@ -29,23 +30,39 @@ const formSchema = z.object({
 });
 
 export default function HealthPage() {
-    const [file, setFile] = useState<File | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
-    const [result, setResult] = useState<PetCareAIRecommendationsOutput | null>(null);
-    const [loading, setLoading] = useState(false);
+    // State for details analysis
+    const [detailsFile, setDetailsFile] = useState<File | null>(null);
+    const [detailsPreview, setDetailsPreview] = useState<string | null>(null);
+    const [detailsResult, setDetailsResult] = useState<PetCareAIRecommendationsOutput | null>(null);
+    const [detailsLoading, setDetailsLoading] = useState(false);
     const [formValues, setFormValues] = useState({
         breed: '',
         age: '',
         weight: '',
         activityLevel: 'moderate' as 'low' | 'moderate' | 'high'
     });
+
+    // State for photo analysis
+    const [photoFile, setPhotoFile] = useState<File | null>(null);
+    const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+    const [photoResult, setPhotoResult] = useState<PetPhotoHealthAnalysisOutput | null>(null);
+    const [photoLoading, setPhotoLoading] = useState(false);
+    
     const { toast } = useToast();
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleDetailsFileChange = (e: React.ChangeEvent<HTMLInputChangeEvent>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
-            setFile(selectedFile);
-            setPreview(URL.createObjectURL(selectedFile));
+            setDetailsFile(selectedFile);
+            setDetailsPreview(URL.createObjectURL(selectedFile));
+        }
+    };
+
+    const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputChangeEvent>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            setPhotoFile(selectedFile);
+            setPhotoPreview(URL.createObjectURL(selectedFile));
         }
     };
     
@@ -57,41 +74,66 @@ export default function HealthPage() {
         setFormValues({ ...formValues, activityLevel: value });
     };
 
-    const handleSubmit = async () => {
+    const handleDetailsSubmit = async () => {
         const validation = formSchema.safeParse(formValues);
         if (!validation.success) {
             toast({ variant: "destructive", title: "Invalid form", description: validation.error.errors[0].message });
             return;
         }
 
-        if (!file) {
-            toast({ variant: "destructive", title: "No file selected", description: "Please upload a photo of your pet." });
+        if (!detailsFile) {
+            toast({ variant: "destructive", title: "No file selected", description: "Please upload a photo of your pet for the details analysis." });
             return;
         }
 
-        setLoading(true);
-        setResult(null);
+        setDetailsLoading(true);
+        setDetailsResult(null);
 
         try {
-            const photoDataUri = await fileToDataURI(file);
+            const photoDataUri = await fileToDataURI(detailsFile);
             const response = await petCareAIRecommendations({ ...validation.data, photoDataUri });
-            setResult(response);
+            setDetailsResult(response);
         } catch (error) {
             console.error(error);
-            toast({ variant: "destructive", title: "Analysis Failed", description: "The AI could not process your request. Please try again." });
+            toast({ variant: "destructive", title: "Details Analysis Failed", description: "The AI could not process your request. Please try again." });
         } finally {
-            setLoading(false);
+            setDetailsLoading(false);
+        }
+    };
+
+    const handlePhotoSubmit = async () => {
+        if (!photoFile) {
+            toast({ variant: "destructive", title: "No file selected", description: "Please upload a photo for the photo analysis." });
+            return;
+        }
+
+        setPhotoLoading(true);
+        setPhotoResult(null);
+
+        try {
+            const photoDataUri = await fileToDataURI(photoFile);
+            const response = await petPhotoHealthAnalysis({ photoDataUri });
+            setPhotoResult(response);
+        } catch (error) {
+            console.error(error);
+            toast({ variant: "destructive", title: "Photo Analysis Failed", description: "The AI could not process your request. Please try again." });
+        } finally {
+            setPhotoLoading(false);
         }
     };
 
     return (
-        <div className="grid gap-8 md:grid-cols-2">
-            <div className="space-y-6">
+        <div className="space-y-8">
+             <div>
                 <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Health Scan</h1>
+                 <p className="text-muted-foreground">Get AI-driven health insights for your pet using two different analysis methods.</p>
+            </div>
+            <div className="grid gap-8 md:grid-cols-2">
+                {/* Left Panel - Pet Details Analysis */}
                 <Card className="shadow-lg">
                     <CardHeader>
-                        <CardTitle>Enter Your Pet's Details</CardTitle>
-                        <CardDescription>Provide some information for a personalized health analysis.</CardDescription>
+                        <CardTitle>Pet Details Analysis</CardTitle>
+                        <CardDescription>Provide details for a personalized health plan.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="grid grid-cols-2 gap-4">
@@ -112,9 +154,7 @@ export default function HealthPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="activityLevel">Activity Level</Label>
                                 <Select onValueChange={handleSelectChange} defaultValue={formValues.activityLevel}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Select activity level" />
-                                    </SelectTrigger>
+                                    <SelectTrigger><SelectValue/></SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="low">Low</SelectItem>
                                         <SelectItem value="moderate">Moderate</SelectItem>
@@ -125,60 +165,113 @@ export default function HealthPage() {
                         </div>
                         <div className="space-y-2">
                             <Label>Photo</Label>
-                            <div className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border">
-                                {preview ? (
-                                    <Image src={preview} alt="Pet preview" width={150} height={150} className="object-cover rounded-lg aspect-square" />
-                                ) : (
-                                    <Upload className="w-12 h-12 text-muted-foreground" />
-                                )}
-                                <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} className="mt-4" />
+                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border">
+                                {detailsPreview ? <Image src={detailsPreview} alt="Pet preview" width={100} height={100} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
+                                <Input type="file" accept="image/*" onChange={handleDetailsFileChange} className="mt-4" />
                             </div>
                         </div>
                     </CardContent>
                     <CardFooter>
-                        <Button onClick={handleSubmit} disabled={loading} className="w-full">
-                            {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Analyzing...</> : <><Sparkles className="w-4 h-4 mr-2" /> Get Recommendations</>}
+                        <Button onClick={handleDetailsSubmit} disabled={detailsLoading} className="w-full">
+                            {detailsLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Analyzing...</> : <><Sparkles className="w-4 h-4 mr-2" /> Get Recommendations</>}
+                        </Button>
+                    </CardFooter>
+                </Card>
+
+                {/* Right Panel - Photo Analysis */}
+                <Card className="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Analyze from Photo</CardTitle>
+                        <CardDescription>Upload a photo for a quick health check.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                         <div className="space-y-2">
+                            <Label>Photo</Label>
+                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border min-h-[305px]">
+                                {photoPreview ? <Image src={photoPreview} alt="Pet preview for photo analysis" width={100} height={100} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
+                                <Input type="file" accept="image/*" onChange={handlePhotoFileChange} className="mt-4" />
+                            </div>
+                        </div>
+                    </CardContent>
+                    <CardFooter>
+                        <Button onClick={handlePhotoSubmit} disabled={photoLoading} className="w-full">
+                            {photoLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Analyzing...</> : <><Sparkles className="w-4 h-4 mr-2" /> Analyze Photo</>}
                         </Button>
                     </CardFooter>
                 </Card>
             </div>
-
-            <div className="space-y-6">
-                {result ? (
-                    <Card className="shadow-xl">
-                        <CardHeader>
-                            <CardTitle className="text-2xl font-headline">AI Care Recommendations</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div>
-                                <h3 className="font-semibold text-lg mb-2">Feeding Guidelines</h3>
-                                <p className="text-sm text-muted-foreground">{result.feedingGuidelines}</p>
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-lg mb-2">Exercise Tips</h3>
-                                <p className="text-sm text-muted-foreground">{result.exerciseTips}</p>
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-lg mb-2">Potential Health Concerns</h3>
-                                <p className="text-sm text-muted-foreground">{result.potentialHealthConcerns}</p>
-                            </div>
-                        </CardContent>
-                        <CardFooter>
-                           <Button asChild variant="secondary" className="w-full">
-                                <a href="/dashboard/vet-finder">Find a Vet for a Check-up</a>
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                ) : (
-                    <div className="flex flex-col items-center justify-center h-full p-8 text-center border-2 border-dashed rounded-lg border-border">
-                         <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-secondary">
-                            <FileHeart className="w-8 h-8 text-muted-foreground" />
-                         </div>
-                        <h3 className="text-lg font-semibold">Awaiting Analysis</h3>
-                        <p className="text-sm text-muted-foreground">Your pet's personalized recommendations will appear here.</p>
-                    </div>
-                )}
+            
+            {/* Results Section */}
+            <div className="grid gap-8 md:grid-cols-2">
+                <div>
+                    {detailsResult ? (
+                        <Card className="shadow-xl">
+                            <CardHeader>
+                                <CardTitle className="font-headline">Personalized Health Plan</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2"><HeartPulse className="w-5 h-5 text-primary"/>Nutrition Plan</h3>
+                                    <p className="text-sm text-muted-foreground pl-7">{detailsResult.nutritionPlan}</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary"/>Exercise Plan</h3>
+                                    <p className="text-sm text-muted-foreground pl-7">{detailsResult.exercisePlan}</p>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Stethoscope className="w-5 h-5 text-primary"/>Routine Care Plan</h3>
+                                    <p className="text-sm text-muted-foreground pl-7">{detailsResult.routineCarePlan}</p>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ) : !detailsLoading && (
+                        <div className="flex flex-col items-center justify-center h-full p-8 text-center border-2 border-dashed rounded-lg border-border">
+                            <FileHeart className="w-8 h-8 text-muted-foreground mb-2" />
+                            <h3 className="font-semibold">Awaiting Pet Details Analysis</h3>
+                        </div>
+                    )}
+                </div>
+                 <div>
+                    {photoResult ? (
+                        <Card className="shadow-xl">
+                            <CardHeader>
+                                <CardTitle className="font-headline">Photo Analysis Results</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2"><Stethoscope className="w-5 h-5 text-primary"/>Possible Health Issues</h3>
+                                    <ul className="space-y-1 text-sm text-muted-foreground list-disc list-inside pl-2">
+                                        {photoResult.possibleHealthIssues.map((issue, i) => <li key={i}>{issue}</li>)}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold mb-2 flex items-center gap-2"><CheckCircle className="w-5 h-5 text-primary"/>At-Home Care Suggestions</h3>
+                                    <ul className="space-y-1 text-sm text-muted-foreground list-disc list-inside pl-2">
+                                        {photoResult.atHomeCareSuggestions.map((suggestion, i) => <li key={i}>{suggestion}</li>)}
+                                    </ul>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ) : !photoLoading && (
+                         <div className="flex flex-col items-center justify-center h-full p-8 text-center border-2 border-dashed rounded-lg border-border">
+                            <FileHeart className="w-8 h-8 text-muted-foreground mb-2" />
+                            <h3 className="font-semibold">Awaiting Photo Analysis</h3>
+                        </div>
+                    )}
+                </div>
             </div>
+
+            {(detailsResult && photoResult) && (
+                 <Card>
+                    <CardHeader className="text-center">
+                        <CardTitle>Analysis Complete</CardTitle>
+                        <CardDescription>Both reports are ready. You can now view a combined summary.</CardDescription>
+                    </CardHeader>
+                    <CardFooter>
+                        <Button className="w-full" disabled>View Detailed Report (Coming Soon)</Button>
+                    </CardFooter>
+                 </Card>
+            )}
         </div>
     );
 }

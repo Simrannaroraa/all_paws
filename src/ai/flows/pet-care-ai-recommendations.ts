@@ -28,11 +28,11 @@ const PetCareAIRecommendationsInputSchema = z.object({
 export type PetCareAIRecommendationsInput = z.infer<typeof PetCareAIRecommendationsInputSchema>;
 
 const PetCareAIRecommendationsOutputSchema = z.object({
-  feedingGuidelines: z.string().describe('Personalized feeding guidelines for the pet.'),
-  exerciseTips: z.string().describe('Personalized exercise tips for the pet.'),
-  potentialHealthConcerns: z
+  nutritionPlan: z.string().describe('Personalized nutrition plan for the pet.'),
+  exercisePlan: z.string().describe('Personalized exercise plan for the pet.'),
+  routineCarePlan: z
     .string()
-    .describe('Potential health concerns based on the pet data.'),
+    .describe('Personalized routine care suggestions (e.g., grooming, dental).'),
 });
 export type PetCareAIRecommendationsOutput = z.infer<typeof PetCareAIRecommendationsOutputSchema>;
 
@@ -46,9 +46,9 @@ const prompt = ai.definePrompt({
   name: 'petCareAIRecommendationsPrompt',
   input: {schema: PetCareAIRecommendationsInputSchema},
   output: {schema: PetCareAIRecommendationsOutputSchema},
-  prompt: `You are an AI expert in pet care, providing personalized recommendations based on pet data.
+  prompt: `You are an AI expert in pet care, providing a personalized health plan based on pet data.
 
-  Provide specific feeding guidelines, exercise tips, and potential health concerns for the pet. Consider the breed, age, weight, and activity level.
+  Based on the pet's details, create a detailed and actionable health plan.
 
   Breed: {{{breed}}}
   Age: {{{age}}} years
@@ -56,7 +56,10 @@ const prompt = ai.definePrompt({
   Activity Level: {{{activityLevel}}}
   Photo: {{media url=photoDataUri}}
 
-  Provide the output in a structured format, including feedingGuidelines, exerciseTips, and potentialHealthConcerns.
+  Provide the output in a structured format with three sections:
+  1.  **Nutrition Plan:** Specific food recommendations, portion sizes, and feeding schedule.
+  2.  **Exercise Plan:** Recommended daily activities, duration, and intensity.
+  3.  **Routine Care Plan:** Suggestions for grooming, dental care, and regular check-ups.
   `,
 });
 
