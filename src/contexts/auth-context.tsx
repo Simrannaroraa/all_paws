@@ -43,7 +43,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (isNewUser) {
         router.push('/onboarding');
       } else {
-        router.push('/dashboard');
+        router.push('/');
       }
     } catch (error) {
        console.error("Failed to save user to localStorage", error);

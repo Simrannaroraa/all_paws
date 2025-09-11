@@ -59,11 +59,11 @@ export default function OnboardingPage() {
             petType, petName, petAge, petImage,
             userName, userGender, userAge
         });
-        router.push('/dashboard');
+        router.push('/');
     };
 
     const handleSkip = () => {
-        router.push('/dashboard');
+        router.push('/');
     };
     
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
