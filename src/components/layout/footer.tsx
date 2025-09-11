@@ -11,8 +11,8 @@ import { Mail, Phone, Twitter, Instagram, Facebook } from "lucide-react";
 export function Footer() {
     const pathname = usePathname();
 
-    // Hide footer on dashboard pages
-    if (pathname.startsWith('/dashboard')) {
+    // Hide footer on certain pages
+    if (pathname.startsWith('/onboarding')) {
       return null;
     }
 

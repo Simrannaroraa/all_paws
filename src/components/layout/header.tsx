@@ -48,12 +48,8 @@ export function Header() {
   }, []);
 
   // Hide header on certain pages
-  if (pathname.startsWith('/login') || pathname.startsWith('/onboarding')) {
+  if (pathname.startsWith('/onboarding')) {
     return null;
-  }
-   // Special handling for dashboard sidebar layout
-  if (pathname.startsWith('/dashboard')) {
-      return null;
   }
 
   return (

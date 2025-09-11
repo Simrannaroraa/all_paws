@@ -60,7 +60,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen py-12 px-4">
+    <div className="container flex items-center justify-center py-12 px-4">
       <Card className="w-full max-w-md mx-auto shadow-2xl">
         <Tabs defaultValue="login" className="w-full">
           <CardHeader className="text-center">
