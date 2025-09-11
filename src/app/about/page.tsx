@@ -37,7 +37,7 @@ export default function AboutPage() {
             <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
                 <section className="text-center">
                     <Logo className="justify-center text-4xl" />
-                    <h1 className="mt-4 text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
+                    <h1 className="mt-4 text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">
                         About All Paws
                     </h1>
                     <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl mt-4">

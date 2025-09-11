@@ -79,7 +79,7 @@ export default function TranslatorPage() {
   return (
     <div className="grid gap-8 md:grid-cols-2">
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Pet Mood Translator</h1>
+        <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Mood Translator</h1>
         <Card className="shadow-lg">
           <CardHeader>
             <CardTitle>Upload Your Pet's Photo</CardTitle>

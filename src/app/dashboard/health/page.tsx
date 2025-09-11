@@ -87,7 +87,7 @@ export default function HealthPage() {
     return (
         <div className="grid gap-8 md:grid-cols-2">
             <div className="space-y-6">
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Pet Health Scan</h1>
+                <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Health Scan</h1>
                 <Card className="shadow-lg">
                     <CardHeader>
                         <CardTitle>Enter Your Pet's Details</CardTitle>

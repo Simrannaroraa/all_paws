@@ -7,42 +7,42 @@ const features = [
     id: 'translator',
     icon: <PawPrint className="h-8 w-8 text-primary" />,
     title: 'Pet Mood Translator',
-    description: "Ever wondered what your furry friend is thinking? With our advanced AI, you can translate your pet's mood simply by uploading a photo. Understand their emotions better and strengthen your bond.",
+    description: "Ever wondered what your furry friend is thinking? With our advanced AI, you can translate your pet's mood simply by uploading a photo. Understand their emotions better and strengthen your bond. Get insights into whether your pet is happy, anxious, or playful, helping you respond to their needs more effectively.",
     imageId: 'pet-2'
   },
   {
     id: 'health',
     icon: <Stethoscope className="h-8 w-8 text-primary" />,
     title: 'Health Scan',
-    description: 'Get personalized, AI-driven health insights for your pet. Just provide a few details and a photo, and our system will generate recommendations for feeding, exercise, and potential health concerns to watch out for.',
+    description: 'Get personalized, AI-driven health insights for your pet. Just provide a few details like their breed, age, and a photo, and our system will generate recommendations for feeding, exercise, and potential health concerns to watch out for. This proactive approach helps you keep your pet in peak condition.',
     imageId: 'pet-care-3'
   },
   {
     id: 'matchmaker',
     icon: <Puzzle className="h-8 w-8 text-primary" />,
     title: 'Pet Matchmaker',
-    description: "Looking for a new companion? Take our fun and interactive quiz to find the perfect pet that matches your lifestyle and personality. Your next best friend is just a few clicks away.",
+    description: "Looking for a new companion? Take our fun and interactive quiz to find the perfect pet that matches your lifestyle and personality. We consider your activity level, living situation, and preferences to suggest a breed that's right for you. Your next best friend is just a few clicks away.",
     imageId: 'match-1'
   },
   {
     id: 'community',
     icon: <MessageSquare className="h-8 w-8 text-primary" />,
     title: 'Community Forum',
-    description: 'Join a vibrant community of fellow pet lovers. Share stories, ask for advice, and connect with people who are as passionate about animals as you are. It’s the perfect place to learn and make new friends.',
+    description: 'Join a vibrant community of fellow pet lovers. Share stories, post pictures of your adorable pets, ask for advice, and connect with people who are as passionate about animals as you are. It’s the perfect place to learn, share, and make new friends who understand the joys of pet ownership.',
     imageId: 'community-1'
   },
   {
     id: 'chatbot',
     icon: <Bot className="h-8 w-8 text-primary" />,
     title: 'AI Chatbot',
-    description: "Have a pressing question about your pet's care? Our AI-powered chatbot is available 24/7 to provide instant, helpful answers. From diet to behavior, get reliable information whenever you need it.",
+    description: "Have a pressing question about your pet's care? Our AI-powered chatbot is available 24/7 to provide instant, helpful answers. From questions about diet and nutrition to behavior and training tips, get reliable information whenever you need it, right at your fingertips.",
     imageId: 'pet-1'
   },
   {
     id: 'vet-finder',
     icon: <MapPin className="h-8 w-8 text-primary" />,
     title: 'Vet Finder',
-    description: 'Quickly locate trusted veterinary services in your area. In an emergency or for a routine check-up, our Vet Finder makes it easy to get professional care for your pet.',
+    description: 'Quickly locate trusted veterinary services in your area. Our Vet Finder tool provides a map and list of clinics, complete with contact information and ratings. In an emergency or for a routine check-up, it makes it easy to get professional care for your beloved pet.',
     imageId: 'vet-map-1'
   },
 ];
@@ -52,7 +52,7 @@ export default function FeaturesPage() {
     return (
         <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
             <section className="mb-16">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
+                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">
                     We Offer a Range of Services<br />to Meet Your Needs
                 </h1>
                 <p className="max-w-[700px] text-muted-foreground md:text-xl mt-4">

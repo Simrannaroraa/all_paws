@@ -22,7 +22,7 @@ export default function ProfilePage() {
     return (
         <div className="space-y-8 max-w-4xl mx-auto">
             <div>
-                <h1 className="text-3xl font-bold tracking-tight font-headline">Your Profile</h1>
+                <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Your Profile</h1>
                 <p className="text-muted-foreground">Manage your account information and pets.</p>
             </div>
 

@@ -43,7 +43,7 @@ export default function CommunityPage() {
         <div className="max-w-3xl mx-auto">
             <div className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight font-headline">Community</h1>
+                    <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Community</h1>
                     <p className="text-muted-foreground">Share stories and connect with other pet lovers.</p>
                 </div>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

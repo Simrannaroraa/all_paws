@@ -41,7 +41,7 @@ export default function MatchmakerPage() {
 
     return (
         <div className="max-w-2xl mx-auto">
-            <h1 className="text-3xl font-bold tracking-tight font-headline text-center mb-2">Pet Matchmaker</h1>
+            <h1 className="text-3xl font-bold tracking-tight font-headline text-center mb-2 bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Matchmaker</h1>
             <p className="text-muted-foreground text-center mb-8">Take this quiz to find your perfect furry friend.</p>
             
             <Card className="shadow-2xl">

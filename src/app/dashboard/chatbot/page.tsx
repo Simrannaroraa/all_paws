@@ -59,7 +59,7 @@ export default function ChatbotPage() {
     return (
         <div className="h-[calc(100vh-4rem)] flex flex-col max-w-3xl mx-auto">
             <div className="text-center mb-8">
-                <h1 className="text-3xl font-bold tracking-tight font-headline">AI Chatbot</h1>
+                <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">AI Chatbot</h1>
                 <p className="text-muted-foreground">Get instant answers to your pet care questions.</p>
             </div>
             

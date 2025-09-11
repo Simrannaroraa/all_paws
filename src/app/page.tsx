@@ -44,7 +44,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32">
+        <section className="w-full py-12 md:py-16">
           <div className="container px-4 md:px-6">
             <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
               <div className="flex flex-col justify-center space-y-4">
@@ -99,7 +99,7 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-3 pt-12">
               {features.map((feature, index) => (
-                <Card key={index} className="h-full flex flex-col justify-between hover:shadow-xl transition-shadow duration-300 ease-in-out group min-h-[140px]">
+                <Card key={index} className="h-full flex flex-col justify-between hover:shadow-xl transition-shadow duration-300 ease-in-out group min-h-[160px]">
                     <CardHeader className="flex flex-row items-center gap-4">
                       <div className="bg-primary/10 p-4 rounded-full group-hover:scale-110 transition-transform">
                         {feature.icon}
