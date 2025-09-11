@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -97,115 +98,113 @@ export default function MatchmakerPage() {
     const progress = questions.length > 0 ? ((currentQuestionIndex) / questions.length) * 100 : 0;
 
     return (
-        <div className="flex items-center justify-center min-h-[calc(100vh-8rem)]">
-            <div className="max-w-2xl mx-auto w-full">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Matchmaker</h1>
-                    <p className="text-muted-foreground">Take this quiz to find your perfect furry friend.</p>
-                </div>
-                
-                <Card className="shadow-2xl">
-                    {step !== 'initial' && (
-                        <CardHeader>
-                            <Progress value={progress} className="w-full" />
-                        </CardHeader>
-                    )}
-                    <CardContent className="p-6">
-                        {loading && step !== 'results' && (
-                             <div className="flex flex-col items-center justify-center min-h-[250px] text-center">
-                                <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
-                                <p className="text-muted-foreground">Loading questions...</p>
-                            </div>
-                        )}
-
-                        {!loading && step === 'initial' && (
-                             <div className="space-y-6 text-center">
-                                <h2 className="text-xl font-semibold">Do you already own a pet or is this your first time?</h2>
-                                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                                    <Button size="lg" onClick={() => handleOwnerTypeSelect('first-time')}>First Time Pet Owner</Button>
-                                    <Button size="lg" variant="outline" onClick={() => handleOwnerTypeSelect('owner')}>I Already Own a Pet</Button>
-                                 </div>
-                            </div>
-                        )}
-
-                        {!loading && step === 'quiz' && currentQuestion && (
-                            <div className="space-y-6">
-                                <h2 className="text-xl font-semibold text-center">{currentQuestion.question}</h2>
-                                {currentQuestion.type === 'multiple-choice' && currentQuestion.options && (
-                                     <RadioGroup
-                                        onValueChange={(value) => handleAnswer(value)}
-                                        className="space-y-2"
-                                    >
-                                        {currentQuestion.options.map((option) => (
-                                            <Label
-                                                key={option}
-                                                htmlFor={option}
-                                                className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
-                                            >
-                                                <RadioGroupItem value={option} id={option} className="sr-only" />
-                                                <span>{option}</span>
-                                            </Label>
-                                        ))}
-                                    </RadioGroup>
-                                )}
-                                 {currentQuestion.type === 'text' && (
-                                     <Textarea 
-                                        placeholder="Your answer..."
-                                        onBlur={(e) => handleAnswer(e.target.value)}
-                                    />
-                                )}
-                                 <div className="flex justify-between items-center pt-4">
-                                    <Button variant="ghost" onClick={handleBack}>
-                                        <ArrowLeft className="mr-2 h-4 w-4" /> Back
-                                    </Button>
-                                    {currentQuestionIndex === questions.length - 1 && (
-                                        <Button onClick={handleAnalyze} disabled={loading}>
-                                            {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Analyzing...</> : <>Analyze My Match</>}
-                                        </Button>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        {step === 'results' && (
-                            <div className="text-center space-y-6 flex flex-col items-center">
-                                <div className="p-4 bg-accent rounded-full inline-block">
-                                    <Check className="w-8 h-8 text-primary" />
-                                </div>
-                                <h2 className="text-2xl font-bold font-headline">We've found your matches!</h2>
-                                <p className="text-muted-foreground">Based on your answers, here are some breeds you might love.</p>
-                                
-                                <div className="grid md:grid-cols-3 gap-4 w-full pt-4">
-                                    {recommendations.map((pet) => (
-                                        <Card key={pet.breedName} className="p-4 flex flex-col items-center shadow-md">
-                                            <CardTitle className="text-lg font-semibold">{pet.breedName}</CardTitle>
-                                            <div className="w-full my-4">
-                                                <div className="flex justify-between items-center mb-1">
-                                                    <span className="text-sm font-medium text-primary">Match</span>
-                                                    <span className="text-sm font-medium text-primary">{pet.matchPercentage}%</span>
-                                                </div>
-                                                <Progress value={pet.matchPercentage} />
-                                            </div>
-                                            <Button asChild size="sm" className="w-full">
-                                                <a href={`https://www.google.com/search?q=${encodeURIComponent(pet.breedName)}`} target="_blank" rel="noopener noreferrer">
-                                                    <Search className="mr-2 h-4 w-4" />
-                                                    Learn More
-                                                </a>
-                                            </Button>
-                                        </Card>
-                                    ))}
-                                </div>
-
-                                <div className="pt-4">
-                                    <Button size="lg" variant="outline" onClick={handleRestart}>
-                                        Take Quiz Again
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+        <div className="max-w-2xl mx-auto w-full">
+            <div className="text-center mb-8">
+                <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Matchmaker</h1>
+                <p className="text-muted-foreground">Take this quiz to find your perfect furry friend.</p>
             </div>
+            
+            <Card className="shadow-2xl">
+                {step !== 'initial' && (
+                    <CardHeader>
+                        <Progress value={progress} className="w-full" />
+                    </CardHeader>
+                )}
+                <CardContent className="p-6 min-h-[350px] flex flex-col justify-center">
+                    {loading && step !== 'results' && (
+                         <div className="flex flex-col items-center justify-center text-center">
+                            <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
+                            <p className="text-muted-foreground">Loading questions...</p>
+                        </div>
+                    )}
+
+                    {!loading && step === 'initial' && (
+                         <div className="space-y-6 text-center">
+                            <h2 className="text-xl font-semibold">Do you already own a pet or is this your first time?</h2>
+                             <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                                <Button size="lg" onClick={() => handleOwnerTypeSelect('first-time')}>First Time Pet Owner</Button>
+                                <Button size="lg" variant="outline" onClick={() => handleOwnerTypeSelect('owner')}>I Already Own a Pet</Button>
+                             </div>
+                        </div>
+                    )}
+
+                    {!loading && step === 'quiz' && currentQuestion && (
+                        <div className="space-y-6">
+                            <h2 className="text-xl font-semibold text-center">{currentQuestion.question}</h2>
+                            {currentQuestion.type === 'multiple-choice' && currentQuestion.options && (
+                                 <RadioGroup
+                                    onValueChange={(value) => handleAnswer(value)}
+                                    className="space-y-2"
+                                >
+                                    {currentQuestion.options.map((option) => (
+                                        <Label
+                                            key={option}
+                                            htmlFor={option}
+                                            className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
+                                        >
+                                            <RadioGroupItem value={option} id={option} className="sr-only" />
+                                            <span>{option}</span>
+                                        </Label>
+                                    ))}
+                                </RadioGroup>
+                            )}
+                             {currentQuestion.type === 'text' && (
+                                 <Textarea 
+                                    placeholder="Your answer..."
+                                    onBlur={(e) => handleAnswer(e.target.value)}
+                                />
+                            )}
+                             <div className="flex justify-between items-center pt-4">
+                                <Button variant="ghost" onClick={handleBack}>
+                                    <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                                </Button>
+                                {currentQuestionIndex === questions.length - 1 && (
+                                    <Button onClick={handleAnalyze} disabled={loading}>
+                                        {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Analyzing...</> : <>Analyze My Match</>}
+                                    </Button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {step === 'results' && (
+                        <div className="text-center space-y-6 flex flex-col items-center">
+                            <div className="p-4 bg-accent rounded-full inline-block">
+                                <Check className="w-8 h-8 text-primary" />
+                            </div>
+                            <h2 className="text-2xl font-bold font-headline">We've found your matches!</h2>
+                            <p className="text-muted-foreground">Based on your answers, here are some breeds you might love.</p>
+                            
+                            <div className="grid md:grid-cols-3 gap-4 w-full pt-4">
+                                {recommendations.map((pet) => (
+                                    <Card key={pet.breedName} className="p-4 flex flex-col items-center shadow-md">
+                                        <CardTitle className="text-lg font-semibold">{pet.breedName}</CardTitle>
+                                        <div className="w-full my-4">
+                                            <div className="flex justify-between items-center mb-1">
+                                                <span className="text-sm font-medium text-primary">Match</span>
+                                                <span className="text-sm font-medium text-primary">{pet.matchPercentage}%</span>
+                                            </div>
+                                            <Progress value={pet.matchPercentage} />
+                                        </div>
+                                        <Button asChild size="sm" className="w-full">
+                                            <a href={`https://www.google.com/search?q=${encodeURIComponent(pet.breedName)}`} target="_blank" rel="noopener noreferrer">
+                                                <Search className="mr-2 h-4 w-4" />
+                                                Learn More
+                                            </a>
+                                        </Button>
+                                    </Card>
+                                ))}
+                            </div>
+
+                            <div className="pt-4">
+                                <Button size="lg" variant="outline" onClick={handleRestart}>
+                                    Take Quiz Again
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
         </div>
     );
 }
