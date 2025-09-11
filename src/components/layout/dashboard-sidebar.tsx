@@ -95,7 +95,7 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarFooter>
       </Sidebar>
-      <main className="flex-1 ml-[3rem] md:ml-[16rem] transition-all duration-200 peer-data-[collapsible=offcanvas]:ml-0 peer-data-[collapsible=icon]:ml-[3rem]">
+      <main className="flex-1 ml-0 md:ml-[16rem] transition-all duration-200 peer-data-[collapsible=offcanvas]:ml-0 peer-data-[collapsible=icon]:ml-[3rem]">
           {children}
       </main>
     </SidebarProvider>

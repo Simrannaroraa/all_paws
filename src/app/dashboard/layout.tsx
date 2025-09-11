@@ -8,9 +8,9 @@ export default function DashboardLayout({
 }) {
   return (
     <AuthGuard>
-      <div className="min-h-screen w-full">
+      <div className="min-h-screen w-full flex">
          <DashboardSidebar>
-            <div className="p-4 sm:p-6 lg:p-8">
+            <div className="p-4 sm:p-6 lg:p-8 w-full">
              {children}
             </div>
          </DashboardSidebar>
