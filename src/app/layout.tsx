@@ -1,16 +1,15 @@
 
 "use client"
 
-import type {Metadata} from 'next';
 import './globals.css';
 import {Poppins} from 'next/font/google';
 import {cn} from '@/lib/utils';
 import {AuthProvider} from '@/contexts/auth-context';
 import {Toaster} from '@/components/ui/toaster';
-import {Header} from '@/components/layout/header';
 import {Footer} from '@/components/layout/footer';
-import { ChatWidget } from '@/components/chat-widget';
+import {ChatWidget} from '@/components/chat-widget';
 import { usePathname } from 'next/navigation';
+import { Header } from '@/components/layout/header';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -46,7 +45,7 @@ export default function RootLayout({
                 {isDashboardRoute ? (
                     children
                 ) : (
-                    <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
+                    <div className="container mx-auto px-4 md:px-6 py-12">
                         {children}
                     </div>
                 )}

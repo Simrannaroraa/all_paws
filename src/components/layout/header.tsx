@@ -24,6 +24,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 import React from 'react';
+import { useSidebar } from '../ui/sidebar';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -51,11 +52,13 @@ export function Header() {
   if (pathname.startsWith('/onboarding')) {
     return null;
   }
+  
+  const isDashboard = pathname.startsWith('/dashboard');
 
   return (
     <header className={cn(
       "sticky top-0 z-50 w-full transition-all duration-300",
-      isScrolled ? "bg-background/80 backdrop-blur-sm shadow-md" : ""
+       isScrolled || isDashboard ? "bg-background/80 backdrop-blur-sm shadow-md" : ""
     )}>
       <div className="container flex h-20 items-center px-4 md:px-6">
         <Logo />

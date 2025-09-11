@@ -1,10 +1,6 @@
 import { AuthGuard } from "@/components/auth-guard";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-    title: "Dashboard | All Paws",
-};
+import { Header } from "@/components/layout/header";
 
 export default function DashboardLayout({
   children,
@@ -13,6 +9,7 @@ export default function DashboardLayout({
 }) {
   return (
     <AuthGuard>
+      <Header />
       <DashboardSidebar>
         <div className="p-8">
             {children}

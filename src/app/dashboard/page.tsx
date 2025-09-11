@@ -22,12 +22,6 @@ const quickActions = [
         href: "/dashboard/matchmaker",
         icon: <Puzzle className="w-6 h-6 text-primary" />,
     },
-     {
-        title: "Add a New Pet",
-        description: "Expand your furry family.",
-        href: "#", // Or link to a modal/page
-        icon: <PawPrint className="w-6 h-6 text-primary" />,
-    },
 ]
 
 const myPets = [
@@ -49,10 +43,10 @@ export default function DashboardPage() {
                     Here's a quick overview of your pet world.
                 </p>
             </div>
-
+            
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {quickActions.map(action => (
-                     <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow min-h-[200px]">
+                     <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow">
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div>
@@ -64,15 +58,21 @@ export default function DashboardPage() {
                                 </div>
                             </div>
                         </CardHeader>
-                        <div className="p-6 pt-0">
+                        <CardContent>
                             <Button asChild variant="outline">
                                 <Link href={action.href}>
                                     Go to {action.title.split(' ')[0]} <ArrowRight className="ml-2 w-4 h-4"/>
                                 </Link>
                             </Button>
-                        </div>
+                        </CardContent>
                     </Card>
                 ))}
+                 <Card className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed text-center hover:border-primary transition-colors">
+                    <PawPrint className="w-8 h-8 text-muted-foreground"/>
+                    <CardTitle className="font-headline text-xl">Add a New Pet</CardTitle>
+                    <CardDescription>Expand your furry family.</CardDescription>
+                    <Button variant="secondary" className="mt-2">Add a Pet</Button>
+                </Card>
             </div>
 
              <Card className="shadow-lg">
