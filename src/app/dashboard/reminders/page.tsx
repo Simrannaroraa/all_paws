@@ -136,7 +136,7 @@ export default function RemindersPage() {
                     </Card>
                      <Card className="shadow-lg">
                         <CardHeader>
-                            <CardTitle className="font-headline text-xl">Schedules for {date ? format(date, 'PPP') : 'today'}</CardTitle>
+                            <CardTitle className="font-headline text-xl">Schedules</CardTitle>
                         </CardHeader>
                         <CardContent>
                             {selectedDateReminders.length > 0 ? (
@@ -182,15 +182,15 @@ export default function RemindersPage() {
                     </Card>
                 </div>
                 <div className="md:col-span-1">
-                     <Card className="shadow-lg p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <div className="text-center sm:text-left">
+                     <Card className="shadow-lg p-4 flex items-center justify-between gap-4">
+                        <div className="text-left">
                             <p className="text-5xl font-bold font-headline">{date ? format(date, 'd') : '--'}</p>
                             <p className="text-md text-muted-foreground">{date ? format(date, 'MMMM yyyy') : 'No date selected'}</p>
                         </div>
                         
                         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                             <DialogTrigger asChild>
-                                <Button className="w-full sm:w-auto" disabled={!date}>
+                                <Button className="w-auto" disabled={!date}>
                                     <PlusCircle className="mr-2 h-4 w-4" /> Add 
                                 </Button>
                             </DialogTrigger>
