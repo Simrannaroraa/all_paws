@@ -20,7 +20,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const navLinks = [
   { href: '/', label: 'Home' },
-  { href: '/#features', label: 'Features' },
+  { href: '/features', label: 'Features' },
   { href: '/dashboard/community', label: 'Community' },
   { href: '/about', label: 'About' },
 ];

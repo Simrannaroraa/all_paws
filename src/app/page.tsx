@@ -1,6 +1,6 @@
 import {Button} from '@/components/ui/button';
 import {Card, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
-import {PawPrint, Stethoscope, Users, MessageSquare, Bot, MapPin} from 'lucide-react';
+import {PawPrint, Stethoscope, Users, MessageSquare, Bot, MapPin, ArrowRight} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -10,37 +10,37 @@ const features = [
     icon: <PawPrint className="h-8 w-8 text-primary" />,
     title: 'Pet Mood Translator',
     description: "Translate your pet's mood from a photo or sound.",
-    href: '/dashboard/translator',
+    href: '/features#translator',
   },
   {
     icon: <Stethoscope className="h-8 w-8 text-primary" />,
     title: 'Health Scan',
     description: 'Get AI-driven health insights for your pet.',
-    href: '/dashboard/health',
+    href: '/features#health',
   },
   {
     icon: <Users className="h-8 w-8 text-primary" />,
     title: 'Pet Matchmaker',
     description: 'Find the perfect new companion with our quiz.',
-    href: '/dashboard/matchmaker',
+    href: '/features#matchmaker',
   },
   {
     icon: <MessageSquare className="h-8 w-8 text-primary" />,
     title: 'Community Forum',
     description: 'Connect with fellow pet lovers and share stories.',
-    href: '/dashboard/community',
+    href: '/features#community',
   },
   {
     icon: <Bot className="h-8 w-8 text-primary" />,
     title: 'AI Chatbot',
     description: 'Get instant answers to your pet care questions.',
-    href: '/dashboard/chatbot',
+    href: '/features#chatbot',
   },
   {
     icon: <MapPin className="h-8 w-8 text-primary" />,
     title: 'Vet Finder',
     description: 'Locate nearby veterinary services in an instant.',
-    href: '/dashboard/vet-finder',
+    href: '/features#vet-finder',
   },
 ];
 
@@ -67,7 +67,7 @@ export default function Home() {
                     <Link href="/login">Get Started</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
-                    <Link href="#features">Learn More</Link>
+                    <Link href="/features">Learn More</Link>
                   </Button>
                 </div>
               </div>
@@ -88,28 +88,26 @@ export default function Home() {
         </section>
         <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-white">
           <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">Key Features</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Everything Your Pet Needs</h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Our comprehensive suite of tools is designed with your pet's well-being in mind.
-                </p>
-              </div>
+            <div className="flex flex-col items-start justify-center space-y-2 text-left">
+              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">We Offer a Range of Services to Meet Your Needs</h2>
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-3 pt-12">
               {features.map((feature, index) => (
-                <Link href={feature.href} key={index}>
-                  <Card className="h-full hover:shadow-xl transition-shadow duration-300 ease-in-out group">
-                    <CardHeader className="flex flex-col items-center text-center p-6">
-                      <div className="bg-primary/10 p-4 rounded-full mb-4 group-hover:scale-110 transition-transform">
+                <Card key={index} className="h-full flex flex-col justify-between hover:shadow-xl transition-shadow duration-300 ease-in-out group">
+                    <CardHeader className="flex flex-row items-center gap-4">
+                      <div className="bg-primary/10 p-4 rounded-full group-hover:scale-110 transition-transform">
                         {feature.icon}
                       </div>
                       <CardTitle className="font-headline">{feature.title}</CardTitle>
-                      <CardDescription>{feature.description}</CardDescription>
                     </CardHeader>
+                    <div className="px-6 pb-6">
+                       <Button asChild variant="link" className="p-0 h-auto">
+                        <Link href={feature.href}>
+                          Read More <ArrowRight className="ml-2 w-4 h-4" />
+                        </Link>
+                      </Button>
+                    </div>
                   </Card>
-                </Link>
               ))}
             </div>
           </div>
