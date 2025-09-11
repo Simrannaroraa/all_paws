@@ -1,3 +1,100 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A happy dog and cat together",
+      "imageUrl": "https://picsum.photos/seed/hero1/600/600",
+      "imageHint": "dog cat"
+    },
+    {
+      "id": "pet-1",
+      "description": "A golden retriever puppy",
+      "imageUrl": "https://picsum.photos/seed/pet1/400/400",
+      "imageHint": "puppy dog"
+    },
+    {
+      "id": "pet-2",
+      "description": "A tabby cat looking curious",
+      "imageUrl": "https://picsum.photos/seed/pet2/400/400",
+      "imageHint": "tabby cat"
+    },
+    {
+      "id": "pet-3",
+      "description": "A fluffy samoyed dog smiling",
+      "imageUrl": "https://picsum.photos/seed/pet3/400/400",
+      "imageHint": "samoyed dog"
+    },
+    {
+      "id": "pet-4",
+      "description": "A small kitten playing",
+      "imageUrl": "https://picsum.photos/seed/pet4/400/400",
+      "imageHint": "kitten playing"
+    },
+    {
+      "id": "pet-5",
+      "description": "A happy dog with its owner",
+      "imageUrl": "https://picsum.photos/seed/pet5/600/400",
+      "imageHint": "dog owner"
+    },
+    {
+      "id": "pet-6",
+      "description": "A siamese cat resting",
+      "imageUrl": "https://picsum.photos/seed/pet6/600/400",
+      "imageHint": "siamese cat"
+    },
+    {
+      "id": "community-1",
+      "description": "A group of people with their dogs at a park",
+      "imageUrl": "https://picsum.photos/seed/comm1/800/400",
+      "imageHint": "dogs park"
+    },
+    {
+      "id": "vet-map-1",
+      "description": "A map showing a city with pins for locations",
+      "imageUrl": "https://picsum.photos/seed/vetmap1/1200/400",
+      "imageHint": "map city"
+    },
+    {
+      "id": "match-1",
+      "description": "A cheerful border collie",
+      "imageUrl": "https://picsum.photos/seed/match1/400/400",
+      "imageHint": "border collie"
+    },
+    {
+      "id": "avatar-1",
+      "description": "Avatar of a user",
+      "imageUrl": "https://picsum.photos/seed/avatar1/100/100",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "avatar-2",
+      "description": "Avatar of another user",
+      "imageUrl": "https://picsum.photos/seed/avatar2/100/100",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "avatar-3",
+      "description": "Avatar of a third user",
+      "imageUrl": "https://picsum.photos/seed/avatar3/100/100",
+      "imageHint": "man smiling"
+    },
+    {
+      "id": "pet-care-1",
+      "description": "A cat being fed by its owner",
+      "imageUrl": "https://picsum.photos/seed/petcare1/400/300",
+      "imageHint": "cat food"
+    },
+    {
+      "id": "pet-care-2",
+      "description": "A person playing fetch with a dog",
+      "imageUrl": "https://picsum.photos/seed/petcare2/400/300",
+      "imageHint": "dog fetch"
+    },
+    {
+      "id": "pet-care-3",
+      "description": "A veterinarian checking a puppy",
+      "imageUrl": "https://picsum.photos/seed/petcare3/400/300",
+      "imageHint": "vet puppy"
+    }
+  ]
 }
