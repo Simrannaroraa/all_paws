@@ -11,11 +11,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import { PawPrint, Edit, Upload } from "lucide-react";
 import React, { useState } from "react";
-
-const myPets = [
-  { name: 'Buddy', breed: 'Golden Retriever', imageId: 'pet-1' },
-  { name: 'Whiskers', breed: 'Tabby Cat', imageId: 'pet-2' },
-];
+import Link from "next/link";
 
 export default function ProfilePage() {
     const { user, signOut } = useAuth();
@@ -25,6 +21,7 @@ export default function ProfilePage() {
         age: 30
     }
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+    const myPets: any[] = []; // Empty array as requested
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -101,34 +98,39 @@ export default function ProfilePage() {
                     <CardDescription>Your furry family members.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
-                    {myPets.map(pet => {
-                        const petImage = PlaceHolderImages.find(p => p.id === pet.imageId);
-                        return (
-                            <div key={pet.name} className="flex items-center gap-4 p-4 border rounded-lg">
-                                {petImage && (
-                                    <Image 
-                                        src={petImage.imageUrl}
-                                        alt={pet.name}
-                                        width={80}
-                                        height={80}
-                                        className="rounded-full object-cover w-20 h-20"
-                                    />
-                                )}
-                                <div>
-                                    <h3 className="font-semibold">{pet.name}</h3>
-                                    <p className="text-sm text-muted-foreground">{pet.breed}</p>
+                    {myPets.length === 0 ? (
+                        <div className="md:col-span-2 flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg text-center">
+                            <PawPrint className="w-8 h-8 text-muted-foreground"/>
+                            <p className="text-sm text-muted-foreground">Want to add a new pet?</p>
+                            <Button asChild variant="secondary">
+                                <Link href="/dashboard/matchmaker">Add a Pet</Link>
+                            </Button>
+                        </div>
+                    ) : (
+                        myPets.map(pet => {
+                            const petImage = PlaceHolderImages.find(p => p.id === pet.imageId);
+                            return (
+                                <div key={pet.name} className="flex items-center gap-4 p-4 border rounded-lg">
+                                    {petImage && (
+                                        <Image 
+                                            src={petImage.imageUrl}
+                                            alt={pet.name}
+                                            width={80}
+                                            height={80}
+                                            className="rounded-full object-cover w-20 h-20"
+                                        />
+                                    )}
+                                    <div>
+                                        <h3 className="font-semibold">{pet.name}</h3>
+                                        <p className="text-sm text-muted-foreground">{pet.breed}</p>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="ml-auto">
+                                        <Edit className="h-4 w-4"/>
+                                    </Button>
                                 </div>
-                                <Button variant="ghost" size="icon" className="ml-auto">
-                                    <Edit className="h-4 w-4"/>
-                                </Button>
-                            </div>
-                        );
-                    })}
-                     <div className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed rounded-lg text-center">
-                        <PawPrint className="w-8 h-8 text-muted-foreground"/>
-                        <p className="text-sm text-muted-foreground">Want to add a new pet?</p>
-                        <Button variant="secondary">Add a Pet</Button>
-                    </div>
+                            );
+                        })
+                    )}
                 </CardContent>
             </Card>
         </div>

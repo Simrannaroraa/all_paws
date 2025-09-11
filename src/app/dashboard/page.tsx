@@ -24,14 +24,9 @@ const quickActions = [
     },
 ]
 
-const myPets = [
-  { name: 'Buddy', breed: 'Golden Retriever', imageId: 'pet-1' },
-  { name: 'Whiskers', breed: 'Tabby Cat', imageId: 'pet-2' },
-];
-
-
 export default function DashboardPage() {
     const { user } = useAuth();
+    const myPets: any[] = []; // Empty array as requested
 
     return (
         <div className="space-y-8">
@@ -71,7 +66,9 @@ export default function DashboardPage() {
                     <PawPrint className="w-8 h-8 text-muted-foreground"/>
                     <CardTitle className="font-headline text-xl">Add a New Pet</CardTitle>
                     <CardDescription>Expand your furry family.</CardDescription>
-                    <Button variant="secondary" className="mt-2">Add a Pet</Button>
+                    <Button asChild variant="secondary" className="mt-2">
+                        <Link href="/dashboard/matchmaker">Add a Pet</Link>
+                    </Button>
                 </Card>
             </div>
 
@@ -81,29 +78,40 @@ export default function DashboardPage() {
                     <CardDescription>Your furry family members.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
-                    {myPets.map(pet => {
-                        const petImage = PlaceHolderImages.find(p => p.id === pet.imageId);
-                        return (
-                            <div key={pet.name} className="flex items-center gap-4 p-4 border rounded-lg">
-                                {petImage && (
-                                    <Image 
-                                        src={petImage.imageUrl}
-                                        alt={pet.name}
-                                        width={80}
-                                        height={80}
-                                        className="rounded-full object-cover w-20 h-20"
-                                    />
-                                )}
-                                <div>
-                                    <h3 className="font-semibold">{pet.name}</h3>
-                                    <p className="text-sm text-muted-foreground">{pet.breed}</p>
+                    {myPets.length === 0 ? (
+                        <div className="md:col-span-2 flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg text-center">
+                            <PawPrint className="w-8 h-8 text-muted-foreground"/>
+                            <h3 className="font-semibold">No pets yet!</h3>
+                            <p className="text-sm text-muted-foreground">Start by finding your perfect pet match.</p>
+                             <Button asChild variant="secondary" className="mt-2">
+                                <Link href="/dashboard/matchmaker">Find a Pet</Link>
+                            </Button>
+                        </div>
+                    ) : (
+                        myPets.map(pet => {
+                            const petImage = PlaceHolderImages.find(p => p.id === pet.imageId);
+                            return (
+                                <div key={pet.name} className="flex items-center gap-4 p-4 border rounded-lg">
+                                    {petImage && (
+                                        <Image 
+                                            src={petImage.imageUrl}
+                                            alt={pet.name}
+                                            width={80}
+                                            height={80}
+                                            className="rounded-full object-cover w-20 h-20"
+                                        />
+                                    )}
+                                    <div>
+                                        <h3 className="font-semibold">{pet.name}</h3>
+                                        <p className="text-sm text-muted-foreground">{pet.breed}</p>
+                                    </div>
+                                    <Button variant="ghost" size="icon" className="ml-auto">
+                                        <Edit className="h-4 w-4"/>
+                                    </Button>
                                 </div>
-                                <Button variant="ghost" size="icon" className="ml-auto">
-                                    <Edit className="h-4 w-4"/>
-                                </Button>
-                            </div>
-                        );
-                    })}
+                            );
+                        })
+                    )}
                 </CardContent>
             </Card>
 
