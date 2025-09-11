@@ -20,12 +20,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 
-const generateTimeOptions = () => {
+const generateTimeOptions = (type: 'hour' | 'minute') => {
     const options = [];
-    for (let i = 0; i < 24; i++) {
-        const hour = i.toString().padStart(2, '0');
-        options.push(`${hour}:00`);
-        options.push(`${hour}:30`);
+    if (type === 'hour') {
+        for (let i = 1; i <= 12; i++) {
+            options.push(i.toString().padStart(2, '0'));
+        }
+    } else { // minute
+        for (let i = 0; i < 60; i++) {
+            options.push(i.toString().padStart(2, '0'));
+        }
     }
     return options;
 };
@@ -37,20 +41,33 @@ export default function RemindersPage() {
     
     // Form state for new reminder
     const [newTitle, setNewTitle] = useState('');
-    const [newTime, setNewTime] = useState('');
+    const [newHour, setNewHour] = useState('');
+    const [newMinute, setNewMinute] = useState('');
+    const [newAmPm, setNewAmPm] = useState('AM');
     const [newDescription, setNewDescription] = useState('');
 
-    const timeOptions = generateTimeOptions();
+    const hourOptions = generateTimeOptions('hour');
+    const minuteOptions = generateTimeOptions('minute');
 
     const selectedDateReminders = reminders.filter(r => date && isSameDay(r.date, date)).sort((a,b) => a.time.localeCompare(b.time));
 
     const handleAddReminder = () => {
-        if (!newTitle || !newTime || !date) return;
+        if (!newTitle || !newHour || !newMinute || !date) return;
+        
+        let hour24 = parseInt(newHour, 10);
+        if (newAmPm === 'PM' && hour24 < 12) {
+            hour24 += 12;
+        }
+        if (newAmPm === 'AM' && hour24 === 12) {
+            hour24 = 0;
+        }
+
+        const formattedTime = `${hour24.toString().padStart(2, '0')}:${newMinute}`;
 
         addReminder({
             id: crypto.randomUUID(),
             title: newTitle,
-            time: newTime,
+            time: formattedTime,
             description: newDescription,
             completed: false,
             date: date,
@@ -58,7 +75,9 @@ export default function RemindersPage() {
 
         // Reset form and close dialog
         setNewTitle('');
-        setNewTime('');
+        setNewHour('');
+        setNewMinute('');
+        setNewAmPm('AM');
         setNewDescription('');
         setIsDialogOpen(false);
     };
@@ -170,19 +189,24 @@ export default function RemindersPage() {
                                         <Input id="title" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="e.g., Vet Appointment" />
                                     </div>
                                      <div className="space-y-2">
-                                        <Label htmlFor="time">Time</Label>
-                                        <Select value={newTime} onValueChange={setNewTime}>
-                                            <SelectTrigger id="time">
-                                                <SelectValue placeholder="Select a time" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <ScrollArea className="h-48">
-                                                    {timeOptions.map(time => (
-                                                        <SelectItem key={time} value={time}>{time}</SelectItem>
-                                                    ))}
-                                                </ScrollArea>
-                                            </SelectContent>
-                                        </Select>
+                                        <Label>Time</Label>
+                                        <div className="grid grid-cols-3 gap-2">
+                                            <Select value={newHour} onValueChange={setNewHour}>
+                                                <SelectTrigger><SelectValue placeholder="Hour" /></SelectTrigger>
+                                                <SelectContent><ScrollArea className="h-48">{hourOptions.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}</ScrollArea></SelectContent>
+                                            </Select>
+                                            <Select value={newMinute} onValueChange={setNewMinute}>
+                                                <SelectTrigger><SelectValue placeholder="Min" /></SelectTrigger>
+                                                <SelectContent><ScrollArea className="h-48">{minuteOptions.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</ScrollArea></SelectContent>
+                                            </Select>
+                                            <Select value={newAmPm} onValueChange={(v: 'AM' | 'PM') => setNewAmPm(v)}>
+                                                <SelectTrigger><SelectValue /></SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="AM">AM</SelectItem>
+                                                    <SelectItem value="PM">PM</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="description">Description (Optional)</Label>
