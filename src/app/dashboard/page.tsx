@@ -175,15 +175,17 @@ export default function DashboardPage() {
                             <CardTitle className="font-headline text-xl">My Pets</CardTitle>
                             <CardDescription>Your furry family members.</CardDescription>
                         </div>
-                        <Button variant="outline" onClick={() => setIsAddPetOpen(true)}>Add Pet</Button>
                     </div>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
                     {myPets.length === 0 ? (
-                        <div className="md:col-span-2 flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg text-center">
+                        <div className="md:col-span-2 flex flex-col items-center justify-center gap-4 p-8 border-2 border-dashed rounded-lg text-center">
                             <PawPrint className="w-8 h-8 text-muted-foreground"/>
                             <h3 className="font-semibold">No pets yet!</h3>
-                            <p className="text-sm text-muted-foreground">Click "Add Pet" to get started.</p>
+                            <p className="text-sm text-muted-foreground">Find a new companion to add to your family.</p>
+                            <Button asChild>
+                                <Link href="/dashboard/matchmaker">Find a Pet Match</Link>
+                            </Button>
                         </div>
                     ) : (
                         myPets.map((pet, index) => (
