@@ -15,6 +15,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { generateCommunityPost } from '@/ai/flows/generate-community-post';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface Post {
     id: number;
@@ -92,7 +93,7 @@ export default function CommunityPage() {
             if (post.id === postId && user) {
                 if (post.likedBy.includes(user.name)) {
                     // Unlike
-                    return { ...post, likes: post.likes - 1, likedBy: post.likedby.filter(u => u !== user.name) };
+                    return { ...post, likes: post.likes - 1, likedBy: post.likedBy.filter(u => u !== user.name) };
                 } else {
                     // Like
                     return { ...post, likes: post.likes + 1, likedBy: [...post.likedBy, user.name] };
@@ -223,3 +224,4 @@ export default function CommunityPage() {
     );
 }
 
+    
