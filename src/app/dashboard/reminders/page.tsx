@@ -89,15 +89,18 @@ export default function RemindersPage() {
     const datesWithReminders = reminders.map(r => r.date);
     
     function CustomDay(props: DayProps) {
-        const { buttonProps, isButton, divProps } = useDayRender(props.date, props.displayMonth, props);
+        const ref = React.useRef<HTMLButtonElement>(null);
+        const { buttonProps, isButton, divProps } = useDayRender(props.date, props.displayMonth, ref);
         const hasReminder = datesWithReminders.some(d => isSameDay(d, props.date));
     
         if (isButton) {
             return (
-                <button {...buttonProps}>
-                    <DayContent {...props} />
-                    {hasReminder && <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />}
-                </button>
+                <div className="relative">
+                    <button ref={ref} {...buttonProps}>
+                        <DayContent {...props} />
+                    </button>
+                    {hasReminder && <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50 pointer-events-none" />}
+                </div>
             );
         }
         return <div {...divProps}><DayContent {...props} /></div>;
@@ -130,7 +133,7 @@ export default function RemindersPage() {
                             />
                         </CardContent>
                     </Card>
-                    <Card className="shadow-lg">
+                     <Card className="shadow-lg">
                         <CardHeader>
                             <CardTitle className="font-headline text-xl">Schedules for {date ? format(date, 'PPP') : 'today'}</CardTitle>
                         </CardHeader>
@@ -178,15 +181,16 @@ export default function RemindersPage() {
                     </Card>
                 </div>
                 <div className="md:col-span-1">
-                     <Card className="shadow-lg text-center p-6 flex flex-col items-center justify-center space-y-4 h-full">
-                        <p className="font-semibold text-muted-foreground">Selected Date</p>
-                        <p className="text-4xl font-bold font-headline">{date ? format(date, 'd') : '--'}</p>
-                        <p className="text-lg text-muted-foreground">{date ? format(date, 'MMMM yyyy') : 'No date selected'}</p>
+                     <Card className="shadow-lg p-4 flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-4">
+                        <div className="text-center sm:text-left">
+                            <p className="text-5xl font-bold font-headline">{date ? format(date, 'd') : '--'}</p>
+                            <p className="text-md text-muted-foreground">{date ? format(date, 'MMMM yyyy') : 'No date selected'}</p>
+                        </div>
                         
                         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                             <DialogTrigger asChild>
-                                <Button className="w-full mt-auto" disabled={!date}>
-                                    <PlusCircle className="mr-2 h-4 w-4" /> Add Reminder
+                                <Button className="w-full sm:w-auto" disabled={!date}>
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add 
                                 </Button>
                             </DialogTrigger>
                             <DialogContent>
