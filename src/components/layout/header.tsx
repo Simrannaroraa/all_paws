@@ -44,7 +44,7 @@ export function Header() {
     )}>
       <div className="container flex h-16 items-center px-4 md:px-6">
         <Logo />
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium ml-10">
+        <nav className="hidden md:flex items-center justify-center gap-6 text-sm font-medium flex-1">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -58,7 +58,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-4">
+        <div className="flex items-center gap-4">
           {!loading && (
             <>
               {user ? (

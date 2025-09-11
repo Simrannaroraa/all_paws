@@ -51,11 +51,11 @@ const features = [
 export default function FeaturesPage() {
     return (
         <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
-            <section className="text-center mb-16">
+            <section className="mb-16">
                 <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl font-headline">
-                    We Offer a Range of Services to Meet Your Needs
+                    We Offer a Range of Services<br />to Meet Your Needs
                 </h1>
-                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl mt-4">
+                <p className="max-w-[700px] text-muted-foreground md:text-xl mt-4">
                     Explore our comprehensive suite of tools designed for the ultimate well-being of your beloved pets.
                 </p>
             </section>
