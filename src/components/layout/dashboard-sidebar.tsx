@@ -21,6 +21,7 @@ import {
   MessageSquare,
   Puzzle,
   User as UserIcon,
+  History,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useAuth } from "@/hooks/use-auth";
@@ -35,6 +36,7 @@ const menuItems = [
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
   { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
+  { href: "/dashboard/history", label: "History", icon: <History /> },
   { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> },
 ];
 

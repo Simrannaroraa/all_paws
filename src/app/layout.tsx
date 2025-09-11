@@ -43,11 +43,11 @@ export default function RootLayout({
             <Header />
             <main className="min-h-screen">
                 {isDashboardRoute ? (
+                    children
+                ) : (
                     <div className="container mx-auto px-4 md:px-6 py-12 md:py-24">
                         {children}
                     </div>
-                ) : (
-                    children
                 )}
             </main>
             <Footer />

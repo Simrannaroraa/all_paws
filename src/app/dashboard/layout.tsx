@@ -1,4 +1,5 @@
 import { AuthGuard } from "@/components/auth-guard";
+import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,9 +13,11 @@ export default function DashboardLayout({
 }) {
   return (
     <AuthGuard>
-      <div className="w-full">
-        {children}
-      </div>
+      <DashboardSidebar>
+        <div className="p-8">
+            {children}
+        </div>
+      </DashboardSidebar>
     </AuthGuard>
   );
 }
