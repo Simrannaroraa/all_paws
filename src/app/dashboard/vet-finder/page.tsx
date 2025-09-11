@@ -7,23 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Search } from "lucide-react";
 import Image from 'next/image';
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import Link from 'next/link';
-
 
 export default function VetFinderPage() {
-    const mapImage = PlaceHolderImages.find(p => p.id === 'vet-map-1');
     const [location, setLocation] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
 
     const handleSearch = () => {
-        setSearchQuery(location);
+        if (location.trim()) {
+            setSearchQuery(location);
+        }
     };
     
     const handleDetectLocation = () => {
         // In a real app, this would use the browser's geolocation API
-        setLocation('New York, NY');
-        setSearchQuery('New York, NY');
+        const detectedLocation = 'New York, NY';
+        setLocation(detectedLocation);
+        setSearchQuery(detectedLocation);
     };
 
     return (
@@ -41,6 +40,7 @@ export default function VetFinderPage() {
                             className="flex-1"
                             value={location}
                             onChange={(e) => setLocation(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                         />
                         <div className="flex gap-2">
                             <Button onClick={handleSearch} className="w-full sm:w-auto">
@@ -53,16 +53,22 @@ export default function VetFinderPage() {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    {mapImage && (
-                        <Image 
-                            src={mapImage.imageUrl}
-                            alt={mapImage.description}
-                            data-ai-hint={mapImage.imageHint}
-                            width={1200}
-                            height={400}
-                            className="w-full object-cover h-64 md:h-96 rounded-lg"
-                        />
-                    )}
+                    <div className="w-full h-64 md:h-96 rounded-lg bg-secondary flex items-center justify-center">
+                        {searchQuery ? (
+                             <Image 
+                                src={`https://placehold.co/1200x400/e2e8f0/64748b?text=Map+of+${encodeURIComponent(searchQuery)}`}
+                                alt={`Map showing ${searchQuery}`}
+                                width={1200}
+                                height={400}
+                                className="w-full object-cover h-full rounded-lg"
+                            />
+                        ) : (
+                            <div className="text-center text-muted-foreground">
+                                <MapPin className="mx-auto h-12 w-12" />
+                                <p>Search for a location to see the map</p>
+                            </div>
+                        )}
+                    </div>
                 </CardContent>
                 {searchQuery && (
                     <CardFooter className="flex-col items-start gap-4">
