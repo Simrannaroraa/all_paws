@@ -1,4 +1,6 @@
 
+"use client";
+
 import { AuthGuard } from "@/components/auth-guard";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { Header } from "@/components/layout/header";
