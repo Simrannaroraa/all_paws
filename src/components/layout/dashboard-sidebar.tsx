@@ -20,6 +20,7 @@ import {
   Puzzle,
   User as UserIcon,
   History,
+  CalendarCheck,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -30,6 +31,7 @@ const menuItems = [
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
   { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
+  { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
   { href: "/dashboard/history", label: "History", icon: <History /> },
   { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> },
 ];
@@ -40,7 +42,7 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="relative flex">
+      <div className="relative flex min-h-screen">
         <Sidebar collapsible="icon" className="pt-20">
           <SidebarContent>
             <SidebarMenu>
