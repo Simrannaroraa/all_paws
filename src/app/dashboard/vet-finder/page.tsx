@@ -26,7 +26,7 @@ export default function VetFinderPage() {
     };
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 max-w-4xl mx-auto">
             <div className="space-y-2">
                 <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Find a Vet</h1>
                 <p className="text-muted-foreground">Locate trusted veterinary services near you.</p>
