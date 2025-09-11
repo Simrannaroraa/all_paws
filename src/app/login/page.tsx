@@ -50,8 +50,14 @@ export default function LoginPage() {
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
     // In a real app, you'd register the user
-    signIn({ name: signupName, email: signupEmail });
+    signIn({ name: signupName, email: signupEmail }, true); // Pass true for new user
   };
+  
+  const handleGoogleSignIn = () => {
+    // For demo, we'll treat Google sign-in as a new user to show the onboarding.
+    // In a real app, you'd check if the user exists in your database.
+    signIn({name: "Google User", email: "google@example.com"}, true);
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen py-12 px-4">
@@ -101,10 +107,6 @@ export default function LoginPage() {
                   <Label htmlFor="signup-password">Password</Label>
                   <Input id="signup-password" type="password" required value={signupPassword} onChange={e => setSignupPassword(e.target.value)} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="signup-pet-name">Pet's Name (Optional)</Label>
-                  <Input id="signup-pet-name" placeholder="Fido" value={signupPetName} onChange={e => setSignupPetName(e.target.value)} />
-                </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-4">
                 <Button className="w-full" type="submit">Create Account</Button>
@@ -123,7 +125,7 @@ export default function LoginPage() {
                   </span>
                 </div>
               </div>
-              <Button variant="outline" className="w-full" onClick={() => signIn({name: "Google User", email: "google@example.com"})}>
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
                 <GoogleIcon className="mr-2" />
                 Continue with Google
               </Button>

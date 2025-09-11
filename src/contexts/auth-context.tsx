@@ -11,7 +11,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  signIn: (user: User) => void;
+  signIn: (user: User, isNewUser?: boolean) => void;
   signOut: () => void;
 }
 
@@ -36,11 +36,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const signIn = (userData: User) => {
+  const signIn = (userData: User, isNewUser = false) => {
     try {
       localStorage.setItem('all-paws-user', JSON.stringify(userData));
       setUser(userData);
-      router.push('/dashboard');
+      if (isNewUser) {
+        router.push('/onboarding');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (error) {
        console.error("Failed to save user to localStorage", error);
     }
