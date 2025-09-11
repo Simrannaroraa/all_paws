@@ -88,8 +88,20 @@ export default function Home() {
         </section>
         <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-white">
           <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-start justify-center space-y-2 text-left">
-              <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">We Offer a Range of Services to Meet Your Needs</h2>
+            <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
+              <div className="flex flex-col items-start justify-center space-y-2 text-left">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">
+                  We Offer a Range of Services<br /> to Meet Your Needs
+                </h2>
+                 <p className="max-w-[600px] text-muted-foreground md:text-xl">
+                    Explore our comprehensive suite of tools for your pet's well-being.
+                  </p>
+              </div>
+               <Button asChild variant="outline">
+                  <Link href="/features">
+                    Read More <ArrowRight className="ml-2 w-4 h-4" />
+                  </Link>
+                </Button>
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-3 pt-12">
               {features.map((feature, index) => (
@@ -98,15 +110,11 @@ export default function Home() {
                       <div className="bg-primary/10 p-4 rounded-full group-hover:scale-110 transition-transform">
                         {feature.icon}
                       </div>
-                      <CardTitle className="font-headline">{feature.title}</CardTitle>
+                      <div>
+                        <CardTitle className="font-headline">{feature.title}</CardTitle>
+                        <CardDescription>{feature.description}</CardDescription>
+                      </div>
                     </CardHeader>
-                    <div className="px-6 pb-6">
-                       <Button asChild variant="link" className="p-0 h-auto">
-                        <Link href={feature.href}>
-                          Read More <ArrowRight className="ml-2 w-4 h-4" />
-                        </Link>
-                      </Button>
-                    </div>
                   </Card>
               ))}
             </div>

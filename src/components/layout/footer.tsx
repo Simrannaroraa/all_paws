@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Input } from "../ui/input";
 import { Textarea } from "../ui/textarea";
 import { Button } from "../ui/button";
+import { Mail, Phone, Twitter, Instagram, Facebook } from "lucide-react";
 
 export function Footer() {
     const pathname = usePathname();
@@ -24,24 +25,27 @@ export function Footer() {
                         Complete care for your best friend.
                     </p>
                 </div>
-                <div className="grid grid-cols-2 gap-8 text-sm">
-                    <div className="grid gap-1">
-                        <h3 className="font-semibold">Quick Links</h3>
-                        <Link href="/features" className="hover:text-primary transition-colors">Features</Link>
-                        <Link href="/about" className="hover:text-primary transition-colors">About</Link>
-                        <Link href="/dashboard/community" className="hover:text-primary transition-colors">Community</Link>
-                    </div>
-                     <div className="grid gap-1">
-                        <h3 className="font-semibold">Company</h3>
-                        <Link href="/about" className="hover:text-primary transition-colors">About</Link>
-                        <Link href="/dashboard/community" className="hover:text-primary transition-colors">Community</Link>
+                <div className="grid gap-1 text-sm">
+                    <h3 className="font-semibold">Quick Links</h3>
+                    <Link href="/features" className="hover:text-primary transition-colors">Features</Link>
+                    <Link href="/about" className="hover:text-primary transition-colors">About</Link>
+                    <Link href="/dashboard/community" className="hover:text-primary transition-colors">Community</Link>
+                </div>
+                 <div className="grid gap-2 text-sm">
+                    <h3 className="font-semibold">Connect</h3>
+                    <a href="mailto:contact@allpaws.com" className="flex items-center gap-2 hover:text-primary transition-colors"><Mail className="h-4 w-4" /> contact@allpaws.com</a>
+                    <a href="tel:+1234567890" className="flex items-center gap-2 hover:text-primary transition-colors"><Phone className="h-4 w-4" /> (123) 456-7890</a>
+                    <div className="flex gap-4 pt-2">
+                        <Link href="#"><Twitter className="h-5 w-5 hover:text-primary transition-colors" /></Link>
+                        <Link href="#"><Facebook className="h-5 w-5 hover:text-primary transition-colors" /></Link>
+                        <Link href="#"><Instagram className="h-5 w-5 hover:text-primary transition-colors" /></Link>
                     </div>
                 </div>
-                <div className="grid gap-4 text-sm lg:col-span-2">
+                <div className="grid gap-4 text-sm">
                     <h3 className="font-semibold">Contact Us</h3>
-                    <form className="space-y-4">
-                        <Input type="email" placeholder="Your email" />
-                        <Textarea placeholder="Your query" />
+                    <form className="space-y-2">
+                        <Input type="email" placeholder="Your email" className="h-9"/>
+                        <Textarea placeholder="Your query" rows={3} />
                         <Button type="submit" className="w-full">Submit</Button>
                     </form>
                 </div>
