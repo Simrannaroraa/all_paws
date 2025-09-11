@@ -15,6 +15,7 @@ import { format, isSameDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CalendarCheck, PlusCircle, Trash2, PawPrint } from 'lucide-react';
 import { useReminders } from '@/hooks/use-reminders';
+import { DayContent, DayProps } from 'react-day-picker';
 
 export default function RemindersPage() {
     const [date, setDate] = useState<Date | undefined>(new Date());
@@ -70,12 +71,12 @@ export default function RemindersPage() {
                                 onSelect={setDate}
                                 className="rounded-md"
                                 components={{
-                                    Day: ({ date, ...props }) => {
+                                    Day: ({ date, ...props }: DayProps) => {
                                         const hasReminder = datesWithReminders.some(d => isSameDay(d, date));
                                         return (
-                                            <div className="relative">
-                                                <props.day date={date} {...props} />
-                                                {hasReminder && (
+                                            <div className="relative flex items-center justify-center h-full w-full">
+                                                <DayContent date={date} {...props} />
+                                                {hasReminder && !props.outside && (
                                                     <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />
                                                 )}
                                             </div>

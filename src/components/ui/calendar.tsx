@@ -57,11 +57,6 @@ function Calendar({
       components={{
         IconLeft: ({ ...props }) => <ChevronLeft className="h-4 w-4" />,
         IconRight: ({ ...props }) => <ChevronRight className="h-4 w-4" />,
-        Day: ({ date, ...props }: DayProps) => (
-            <div className="relative w-full h-full">
-                {props.children}
-            </div>
-        )
       }}
       {...props}
     />
