@@ -7,42 +7,35 @@ const features = [
     id: 'translator',
     icon: <PawPrint className="h-8 w-8 text-primary" />,
     title: 'Pet Mood Translator',
-    description: "Ever wondered what your furry friend is thinking? With our advanced AI, you can translate your pet's mood simply by uploading a photo. Understand their emotions better and strengthen your bond. Get insights into whether your pet is happy, anxious, or playful, helping you respond to their needs more effectively.",
+    description: "Ever wondered what your furry friend is thinking? With our advanced AI, you can translate your pet's mood simply by uploading a photo. Understand their emotions better and strengthen your bond. Get insights into whether your pet is happy, anxious, or playful, helping you respond to their needs more effectively. This tool is perfect for both curious cat owners and devoted dog parents who want to deepen their connection with their pets.",
     imageId: 'pet-2'
   },
   {
     id: 'health',
     icon: <Stethoscope className="h-8 w-8 text-primary" />,
     title: 'Health Scan',
-    description: 'Get personalized, AI-driven health insights for your pet. Just provide a few details like their breed, age, and a photo, and our system will generate recommendations for feeding, exercise, and potential health concerns to watch out for. This proactive approach helps you keep your pet in peak condition.',
+    description: "Get personalized, AI-driven health insights for your pet. Just provide a few details like their breed, age, and a photo, and our system will generate recommendations for feeding, exercise, and potential health concerns to watch out for. This proactive approach helps you keep your pet in peak condition, providing peace of mind and supporting a long, healthy life for your dog or cat.",
     imageId: 'pet-care-3'
   },
   {
     id: 'matchmaker',
     icon: <Puzzle className="h-8 w-8 text-primary" />,
     title: 'Pet Matchmaker',
-    description: "Looking for a new companion? Take our fun and interactive quiz to find the perfect pet that matches your lifestyle and personality. We consider your activity level, living situation, and preferences to suggest a breed that's right for you. Your next best friend is just a few clicks away.",
+    description: "Looking for a new companion? Take our fun and interactive quiz to find the perfect pet that matches your lifestyle and personality. We consider your activity level, living situation, and preferences to suggest a breed that's right for you. Whether you're looking for an energetic running partner or a calm companion for quiet evenings, your next best friend is just a few clicks away.",
     imageId: 'match-1'
   },
   {
     id: 'community',
     icon: <MessageSquare className="h-8 w-8 text-primary" />,
     title: 'Community Forum',
-    description: 'Join a vibrant community of fellow pet lovers. Share stories, post pictures of your adorable pets, ask for advice, and connect with people who are as passionate about animals as you are. It’s the perfect place to learn, share, and make new friends who understand the joys of pet ownership.',
+    description: "Join a vibrant community of fellow pet lovers. Share stories, post pictures of your adorable pets, ask for advice, and connect with people who are as passionate about animals as you are. It’s the perfect place to learn, share, and make new friends who understand the joys and challenges of owning a cat or dog. From training tips to cute photo-sharing, our community is your go-to hub.",
     imageId: 'community-1'
-  },
-  {
-    id: 'chatbot',
-    icon: <Bot className="h-8 w-8 text-primary" />,
-    title: 'AI Chatbot',
-    description: "Have a pressing question about your pet's care? Our AI-powered chatbot is available 24/7 to provide instant, helpful answers. From questions about diet and nutrition to behavior and training tips, get reliable information whenever you need it, right at your fingertips.",
-    imageId: 'pet-1'
   },
   {
     id: 'vet-finder',
     icon: <MapPin className="h-8 w-8 text-primary" />,
     title: 'Vet Finder',
-    description: 'Quickly locate trusted veterinary services in your area. Our Vet Finder tool provides a map and list of clinics, complete with contact information and ratings. In an emergency or for a routine check-up, it makes it easy to get professional care for your beloved pet.',
+    description: "Quickly locate trusted veterinary services in your area. Our Vet Finder tool provides a map and list of clinics, complete with contact information and ratings from other pet owners. In an emergency or for a routine check-up, it makes finding professional care for your beloved dog or cat simple and stress-free. Your pet’s health is our priority.",
     imageId: 'vet-map-1'
   },
 ];
@@ -73,7 +66,7 @@ export default function FeaturesPage() {
                                         <div className="bg-primary/10 p-3 rounded-lg">
                                           {feature.icon}
                                         </div>
-                                        <h2 className="text-3xl font-bold tracking-tighter font-headline">{feature.title}</h2>
+                                        <h2 className="text-3xl font-bold tracking-tighter font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">{feature.title}</h2>
                                     </div>
                                     <p className="max-w-[600px] text-muted-foreground md:text-lg">
                                         {feature.description}

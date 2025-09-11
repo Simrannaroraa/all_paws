@@ -6,6 +6,7 @@ import {AuthProvider} from '@/contexts/auth-context';
 import {Toaster} from '@/components/ui/toaster';
 import {Header} from '@/components/layout/header';
 import {Footer} from '@/components/layout/footer';
+import { ChatWidget } from '@/components/chat-widget';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -31,6 +32,7 @@ export default function RootLayout({
           <main className="min-h-screen">{children}</main>
           <Footer />
           <Toaster />
+          <ChatWidget />
         </AuthProvider>
       </body>
     </html>

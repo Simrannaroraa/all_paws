@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { ArrowRight, Bot, Camera, Puzzle } from "lucide-react";
+import { ArrowRight, Camera, Puzzle } from "lucide-react";
 
 const quickActions = [
     {
@@ -18,12 +18,6 @@ const quickActions = [
         description: "Take our quiz to find your perfect new companion.",
         href: "/dashboard/matchmaker",
         icon: <Puzzle className="w-6 h-6 text-primary" />,
-    },
-    {
-        title: "Ask the AI Chatbot",
-        description: "Get instant answers to your pet care questions.",
-        href: "/dashboard/chatbot",
-        icon: <Bot className="w-6 h-6 text-primary" />,
     },
 ]
 

@@ -13,7 +13,7 @@ import { Upload, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 
 const onboardingSteps = [
-    { id: 'pet-type', title: "Tell us about your pet", description: "First, what kind of furry (or not so furry) friend do you have?" },
+    { id: 'pet-type', title: "Tell us about your pet", description: "First, what kind of furry friend do you have?" },
     { id: 'pet-details', title: "A few more pet details", description: "Let's get to know them better." },
     { id: 'user-details', title: "A little about you", description: "Finally, help us personalize your experience." },
 ];
@@ -89,7 +89,7 @@ export default function OnboardingPage() {
             case 0:
                 return (
                     <RadioGroup value={petType} onValueChange={setPetType} className="space-y-2">
-                        {['Dog', 'Cat', 'Bird', 'Fish', 'Rabbit', 'Other'].map(type => (
+                        {['Dog', 'Cat'].map(type => (
                              <Label key={type} htmlFor={type} className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground">
                                 <RadioGroupItem value={type} id={type} className="sr-only" />
                                 <span>{type}</span>

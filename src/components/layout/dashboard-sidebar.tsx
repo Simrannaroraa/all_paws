@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/sidebar";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bot,
   HeartPulse,
   Languages,
   LayoutDashboard,
@@ -35,7 +34,6 @@ const menuItems = [
   { href: "/dashboard/health", label: "Health Scan", icon: <HeartPulse /> },
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
   { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> },
-  { href: "/dashboard/chatbot", label: "Chatbot", icon: <Bot /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
   { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> },
 ];
