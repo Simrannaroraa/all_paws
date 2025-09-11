@@ -1,3 +1,4 @@
+
 "use client"
 
 import type {Metadata} from 'next';
@@ -40,7 +41,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased', poppins.variable)}>
         <AuthProvider>
-            <Header />
+            {!isDashboardRoute && <Header />}
             <main className="min-h-screen">
                 {isDashboardRoute ? (
                     children
@@ -50,7 +51,7 @@ export default function RootLayout({
                     </div>
                 )}
             </main>
-            <Footer />
+            {!isDashboardRoute && <Footer />}
             <Toaster />
             <ChatWidget />
         </AuthProvider>
