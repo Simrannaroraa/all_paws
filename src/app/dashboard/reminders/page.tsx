@@ -120,7 +120,7 @@ export default function RemindersPage() {
             </div>
             
             <div className="grid gap-8 md:grid-cols-3">
-                <div className="md:col-span-2 space-y-6">
+                <div className="md:col-span-2">
                     <Card className="shadow-lg">
                         <CardContent className="p-2 md:p-6 flex justify-center">
                            <Calendar
@@ -134,54 +134,8 @@ export default function RemindersPage() {
                             />
                         </CardContent>
                     </Card>
-                     <Card className="shadow-lg">
-                        <CardHeader>
-                            <CardTitle className="font-headline text-xl">Schedules</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {selectedDateReminders.length > 0 ? (
-                                <ul className="space-y-4">
-                                    {selectedDateReminders.map(reminder => (
-                                        <li key={reminder.id} className="flex items-start gap-4 p-4 border rounded-lg bg-secondary/30">
-                                            <Checkbox
-                                                id={`reminder-${reminder.id}`}
-                                                checked={reminder.completed}
-                                                onCheckedChange={() => toggleReminder(reminder.id)}
-                                                className="mt-1"
-                                            />
-                                            <div className="flex-1 grid gap-1">
-                                                <label
-                                                    htmlFor={`reminder-${reminder.id}`}
-                                                    className={cn("font-semibold cursor-pointer", reminder.completed && "line-through text-muted-foreground")}
-                                                >
-                                                    {reminder.title}
-                                                </label>
-                                                <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
-                                                    {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
-                                                </p>
-                                                {reminder.description && (
-                                                    <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
-                                                        {reminder.description}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteReminder(reminder.id)}>
-                                                <Trash2 className="h-4 w-4 text-destructive/70"/>
-                                            </Button>
-                                        </li>
-                                    ))}
-                                </ul>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center h-40 text-center border-2 border-dashed rounded-lg border-border">
-                                    <CalendarCheck className="w-8 h-8 text-muted-foreground mb-2" />
-                                    <h3 className="text-lg font-semibold">No Reminders</h3>
-                                    <p className="text-sm text-muted-foreground">No events scheduled for this day.</p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
                 </div>
-                <div className="md:col-span-1">
+                <div className="md:col-span-1 space-y-6">
                      <Card className="shadow-lg p-4 flex items-center justify-between gap-4">
                         <div className="text-left">
                             <p className="text-5xl font-bold font-headline">{date ? format(date, 'd') : '--'}</p>
@@ -233,6 +187,52 @@ export default function RemindersPage() {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
+                    </Card>
+                    <Card className="shadow-lg">
+                        <CardHeader>
+                            <CardTitle className="font-headline text-xl">Schedules</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {selectedDateReminders.length > 0 ? (
+                                <ul className="space-y-4">
+                                    {selectedDateReminders.map(reminder => (
+                                        <li key={reminder.id} className="flex items-start gap-4 p-4 border rounded-lg bg-secondary/30">
+                                            <Checkbox
+                                                id={`reminder-${reminder.id}`}
+                                                checked={reminder.completed}
+                                                onCheckedChange={() => toggleReminder(reminder.id)}
+                                                className="mt-1"
+                                            />
+                                            <div className="flex-1 grid gap-1">
+                                                <label
+                                                    htmlFor={`reminder-${reminder.id}`}
+                                                    className={cn("font-semibold cursor-pointer", reminder.completed && "line-through text-muted-foreground")}
+                                                >
+                                                    {reminder.title}
+                                                </label>
+                                                <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
+                                                    {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
+                                                </p>
+                                                {reminder.description && (
+                                                    <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
+                                                        {reminder.description}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => deleteReminder(reminder.id)}>
+                                                <Trash2 className="h-4 w-4 text-destructive/70"/>
+                                            </Button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <div className="flex flex-col items-center justify-center h-40 text-center border-2 border-dashed rounded-lg border-border">
+                                    <CalendarCheck className="w-8 h-8 text-muted-foreground mb-2" />
+                                    <h3 className="text-lg font-semibold">No Reminders</h3>
+                                    <p className="text-sm text-muted-foreground">No events scheduled for this day.</p>
+                                </div>
+                            )}
+                        </CardContent>
                     </Card>
                 </div>
             </div>
