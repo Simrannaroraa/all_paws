@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -45,7 +46,7 @@ export default function DashboardPage() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {quickActions.map(action => (
-                     <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow">
+                     <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow min-h-[200px]">
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div>
@@ -66,6 +67,16 @@ export default function DashboardPage() {
                         </div>
                     </Card>
                 ))}
+                 <Card className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed text-center min-h-[200px] hover:border-primary transition-colors">
+                    <div className="bg-primary/10 p-3 rounded-lg">
+                        <PawPrint className="w-6 h-6 text-primary"/>
+                    </div>
+                    <CardTitle className="font-headline text-xl mb-1">Add a New Pet</CardTitle>
+                    <CardDescription>Expand your furry family.</CardDescription>
+                    <div className="p-6 pt-2">
+                        <Button variant="secondary">Add a Pet</Button>
+                    </div>
+                </Card>
             </div>
 
              <Card className="shadow-lg">
@@ -97,11 +108,6 @@ export default function DashboardPage() {
                             </div>
                         );
                     })}
-                     <div className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed rounded-lg text-center">
-                        <PawPrint className="w-8 h-8 text-muted-foreground"/>
-                        <p className="text-sm text-muted-foreground">Want to add a new pet?</p>
-                        <Button variant="secondary">Add a Pet</Button>
-                    </div>
                 </CardContent>
             </Card>
 
