@@ -12,25 +12,72 @@ import Image from "next/image";
 import { PawPrint, Edit, Upload } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
+interface Pet {
+    name: string;
+    type: 'Dog' | 'Cat';
+    age: number;
+    image: string | null;
+}
 
 export default function ProfilePage() {
     const { user, signOut } = useAuth();
     // In a real app, user details like gender and age would come from your user object
-    const userDetails = {
+    const [userDetails, setUserDetails] = useState({
         gender: "Prefer not to say",
         age: 30
-    }
+    });
+    const [isAddPetOpen, setIsAddPetOpen] = useState(false);
+    const [myPets, setMyPets] = useState<Pet[]>([]);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-    const myPets: any[] = []; // Empty array as requested
+    const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
+    
+    // Add pet states
+    const [newPetName, setNewPetName] = useState('');
+    const [newPetType, setNewPetType] = useState<'Dog' | 'Cat'>('Dog');
+    const [newPetAge, setNewPetAge] = useState('');
+    const [newPetImage, setNewPetImage] = useState<File | null>(null);
+    const [newPetImagePreview, setNewPetImagePreview] = useState<string | null>(null);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+    const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
             setAvatarPreview(URL.createObjectURL(selectedFile));
         }
     };
+
+    const handlePetFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            setNewPetImage(selectedFile);
+            setNewPetImagePreview(URL.createObjectURL(selectedFile));
+        }
+    };
     
-    const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
+    const handleAddPet = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newPetName || !newPetAge) return;
+
+        const newPet: Pet = {
+            name: newPetName,
+            type: newPetType,
+            age: parseInt(newPetAge, 10),
+            image: newPetImagePreview,
+        };
+
+        setMyPets(prev => [...prev, newPet]);
+        
+        // Reset form
+        setNewPetName('');
+        setNewPetType('Dog');
+        setNewPetAge('');
+        setNewPetImage(null);
+        setNewPetImagePreview(null);
+        setIsAddPetOpen(false);
+    };
 
 
     return (
@@ -60,7 +107,7 @@ export default function ProfilePage() {
                                 <label htmlFor="avatar-upload" className="cursor-pointer">
                                     <Upload className="mr-2 h-4 w-4"/>
                                     Change
-                                    <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleFileChange} />
+                                    <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleAvatarFileChange} />
                                 </label>
                             </Button>
                         </div>
@@ -94,45 +141,87 @@ export default function ProfilePage() {
 
             <Card className="shadow-lg">
                 <CardHeader>
-                    <CardTitle>My Pets</CardTitle>
-                    <CardDescription>Your furry family members.</CardDescription>
+                     <div className="flex justify-between items-center">
+                        <div>
+                            <CardTitle className="font-headline text-xl">My Pets</CardTitle>
+                            <CardDescription>Your furry family members.</CardDescription>
+                        </div>
+                        <Button variant="outline" onClick={() => setIsAddPetOpen(true)}>Add Pet</Button>
+                    </div>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
                     {myPets.length === 0 ? (
                         <div className="md:col-span-2 flex flex-col items-center justify-center gap-2 p-8 border-2 border-dashed rounded-lg text-center">
                             <PawPrint className="w-8 h-8 text-muted-foreground"/>
-                            <p className="text-sm text-muted-foreground">Want to add a new pet?</p>
-                            <Button asChild variant="secondary">
-                                <Link href="/dashboard/matchmaker">Add a Pet</Link>
-                            </Button>
+                            <p className="text-sm text-muted-foreground">No pets added yet. Click "Add Pet" to get started.</p>
                         </div>
                     ) : (
-                        myPets.map(pet => {
-                            const petImage = PlaceHolderImages.find(p => p.id === pet.imageId);
-                            return (
-                                <div key={pet.name} className="flex items-center gap-4 p-4 border rounded-lg">
-                                    {petImage && (
-                                        <Image 
-                                            src={petImage.imageUrl}
-                                            alt={pet.name}
-                                            width={80}
-                                            height={80}
-                                            className="rounded-full object-cover w-20 h-20"
-                                        />
-                                    )}
-                                    <div>
-                                        <h3 className="font-semibold">{pet.name}</h3>
-                                        <p className="text-sm text-muted-foreground">{pet.breed}</p>
-                                    </div>
-                                    <Button variant="ghost" size="icon" className="ml-auto">
-                                        <Edit className="h-4 w-4"/>
-                                    </Button>
+                        myPets.map((pet, index) => (
+                           <div key={index} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
+                                <Image 
+                                    src={pet.image || `https://picsum.photos/seed/pet${index}/80/80`}
+                                    alt={pet.name}
+                                    width={80}
+                                    height={80}
+                                    className="rounded-full object-cover w-20 h-20"
+                                />
+                                <div>
+                                    <h3 className="font-semibold text-lg">{pet.name}</h3>
+                                    <p className="text-sm text-muted-foreground">{pet.type}, {pet.age} years old</p>
                                 </div>
-                            );
-                        })
+                                <Button variant="ghost" size="icon" className="ml-auto">
+                                    <Edit className="h-4 w-4"/>
+                                </Button>
+                            </div>
+                        ))
                     )}
                 </CardContent>
             </Card>
+            
+             <Dialog open={isAddPetOpen} onOpenChange={setIsAddPetOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add a New Pet</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddPet} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Pet Type</Label>
+                            <RadioGroup value={newPetType} onValueChange={(val) => setNewPetType(val as 'Dog' | 'Cat')} className="flex gap-4">
+                                    <Label htmlFor="prof-dog" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                    <RadioGroupItem value="Dog" id="prof-dog" className="sr-only" />
+                                    <span>Dog</span>
+                                </Label>
+                                <Label htmlFor="prof-cat" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                    <RadioGroupItem value="Cat" id="prof-cat" className="sr-only" />
+                                    <span>Cat</span>
+                                </Label>
+                            </RadioGroup>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="pet-name-prof">Pet's Name</Label>
+                            <Input id="pet-name-prof" value={newPetName} onChange={(e) => setNewPetName(e.target.value)} placeholder="e.g., Buddy" required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="pet-age-prof">Pet's Age (years)</Label>
+                            <Input id="pet-age-prof" type="number" value={newPetAge} onChange={(e) => setNewPetAge(e.target.value)} placeholder="e.g., 5" required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Upload a picture</Label>
+                            <div className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border">
+                                {newPetImagePreview ? (
+                                    <Image src={newPetImagePreview} alt="Pet preview" width={150} height={150} className="object-cover rounded-lg aspect-square" />
+                                ) : (
+                                    <Upload className="w-12 h-12 text-muted-foreground" />
+                                )}
+                                <Input id="picture-prof" type="file" accept="image/*" onChange={handlePetFileChange} className="mt-4" />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit">Save Pet</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
