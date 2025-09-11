@@ -15,7 +15,7 @@ import { format, isSameDay } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CalendarCheck, PlusCircle, Trash2, PawPrint } from 'lucide-react';
 import { useReminders } from '@/hooks/use-reminders';
-import { DayContent, DayProps } from 'react-day-picker';
+import { DayContent, DayProps, useDayRender } from 'react-day-picker';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -87,6 +87,22 @@ export default function RemindersPage() {
     };
 
     const datesWithReminders = reminders.map(r => r.date);
+    
+    function CustomDay(props: DayProps) {
+        const { buttonProps, isButton, divProps } = useDayRender(props.date, props.displayMonth, props);
+        const hasReminder = datesWithReminders.some(d => isSameDay(d, props.date));
+    
+        if (isButton) {
+            return (
+                <button {...buttonProps}>
+                    <DayContent {...props} />
+                    {hasReminder && <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />}
+                </button>
+            );
+        }
+        return <div {...divProps}><DayContent {...props} /></div>;
+    }
+
 
     return (
         <div className="space-y-8">
@@ -109,17 +125,7 @@ export default function RemindersPage() {
                                 onSelect={setDate}
                                 className="rounded-md"
                                 components={{
-                                    Day: (props: DayProps) => {
-                                        const hasReminder = datesWithReminders.some(d => isSameDay(d, props.date));
-                                        return (
-                                            <>
-                                                <DayContent {...props} />
-                                                {hasReminder && !props.outside && (
-                                                    <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />
-                                                )}
-                                            </>
-                                        );
-                                    }
+                                    Day: CustomDay
                                 }}
                             />
                         </CardContent>
