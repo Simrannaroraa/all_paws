@@ -40,7 +40,7 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-      <div className="flex">
+      <div className="relative flex">
         <Sidebar collapsible="icon" className="pt-20">
           <SidebarContent>
             <SidebarMenu>
@@ -60,7 +60,7 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
           </SidebarContent>
         </Sidebar>
-        <main className="flex-1 transition-all duration-200 peer-data-[collapsible=icon]:ml-[3rem]">
+        <main className="w-full transition-all duration-200 peer-data-[collapsible=icon]:pl-[3rem]">
             {children}
         </main>
       </div>
