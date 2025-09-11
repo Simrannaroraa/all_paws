@@ -108,7 +108,9 @@ export default function RemindersPage() {
                                     Day: ({ date, ...props }: DayProps) => {
                                         const hasReminder = datesWithReminders.some(d => isSameDay(d, date));
                                         return (
-                                            <div className="relative flex items-center justify-center h-full w-full">
+                                            <div
+                                                className={cn("relative flex items-center justify-center h-full w-full", props.selected && "font-bold")}
+                                                >
                                                 <DayContent date={date} {...props} />
                                                 {hasReminder && !props.outside && (
                                                     <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />
@@ -224,3 +226,5 @@ export default function RemindersPage() {
         </div>
     );
 }
+
+    
