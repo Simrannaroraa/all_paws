@@ -5,10 +5,13 @@ import {
   SidebarProvider,
   Sidebar,
   SidebarContent,
-  SidebarTrigger,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -22,19 +25,20 @@ import {
   History,
   CalendarCheck,
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
 
-const menuItems = [
+const mainMenuItems = [
   { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard /> },
   { href: "/dashboard/translator", label: "Translator", icon: <Languages /> },
   { href: "/dashboard/health", label: "Health Scan", icon: <HeartPulse /> },
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
-  { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
   { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
   { href: "/dashboard/history", label: "History", icon: <History /> },
-  { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> },
 ];
+
+const communityMenuItem = { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> };
+const profileMenuItem = { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> };
+
 
 export function DashboardSidebar({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,7 +50,7 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
         <Sidebar collapsible="icon" className="pt-20">
           <SidebarContent>
             <SidebarMenu>
-              {menuItems.map((item) => (
+              {mainMenuItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     onClick={() => router.push(item.href)}
@@ -60,7 +64,41 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
+
+             <SidebarGroup>
+                <SidebarGroupLabel className="text-xs text-muted-foreground pl-2">Explore</SidebarGroupLabel>
+                 <SidebarMenu>
+                     <SidebarMenuItem key={communityMenuItem.href}>
+                        <SidebarMenuButton
+                            onClick={() => router.push(communityMenuItem.href)}
+                            isActive={pathname === communityMenuItem.href}
+                            tooltip={communityMenuItem.label}
+                            className="justify-start"
+                        >
+                            {communityMenuItem.icon}
+                            <span>{communityMenuItem.label}</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarGroup>
+
           </SidebarContent>
+           <SidebarFooter>
+              <SidebarSeparator />
+              <SidebarMenu>
+                 <SidebarMenuItem key={profileMenuItem.href}>
+                  <SidebarMenuButton
+                    onClick={() => router.push(profileMenuItem.href)}
+                    isActive={pathname === profileMenuItem.href}
+                    tooltip={profileMenuItem.label}
+                    className="justify-start"
+                  >
+                    {profileMenuItem.icon}
+                    <span>{profileMenuItem.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+          </SidebarFooter>
         </Sidebar>
         <main className="flex-1 transition-all duration-200 peer-data-[collapsible=icon]:pl-[3rem]">
             {children}
