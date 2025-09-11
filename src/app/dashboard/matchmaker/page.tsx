@@ -121,7 +121,7 @@ export default function MatchmakerPage() {
                         {!loading && step === 'initial' && (
                              <div className="space-y-6 text-center">
                                 <h2 className="text-xl font-semibold">Do you already own a pet or is this your first time?</h2>
-                                 <div className="flex gap-4 justify-center">
+                                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                     <Button size="lg" onClick={() => handleOwnerTypeSelect('first-time')}>First Time Pet Owner</Button>
                                     <Button size="lg" variant="outline" onClick={() => handleOwnerTypeSelect('owner')}>I Already Own a Pet</Button>
                                  </div>
