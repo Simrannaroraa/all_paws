@@ -22,6 +22,12 @@ const quickActions = [
         href: "/dashboard/matchmaker",
         icon: <Puzzle className="w-6 h-6 text-primary" />,
     },
+     {
+        title: "Add a New Pet",
+        description: "Expand your furry family.",
+        href: "#", // Or link to a modal/page
+        icon: <PawPrint className="w-6 h-6 text-primary" />,
+    },
 ]
 
 const myPets = [
@@ -67,16 +73,6 @@ export default function DashboardPage() {
                         </div>
                     </Card>
                 ))}
-                 <Card className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed text-center min-h-[200px] hover:border-primary transition-colors">
-                    <div className="bg-primary/10 p-3 rounded-lg">
-                        <PawPrint className="w-6 h-6 text-primary"/>
-                    </div>
-                    <CardTitle className="font-headline text-xl mb-1">Add a New Pet</CardTitle>
-                    <CardDescription>Expand your furry family.</CardDescription>
-                    <div className="p-6 pt-2">
-                        <Button variant="secondary">Add a Pet</Button>
-                    </div>
-                </Card>
             </div>
 
              <Card className="shadow-lg">
