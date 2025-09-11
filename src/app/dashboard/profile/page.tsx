@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -8,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
-import { PawPrint, Edit } from "lucide-react";
+import { PawPrint, Edit, Upload } from "lucide-react";
+import React, { useState } from "react";
 
 const myPets = [
   { name: 'Buddy', breed: 'Golden Retriever', imageId: 'pet-1' },
@@ -17,7 +19,22 @@ const myPets = [
 
 export default function ProfilePage() {
     const { user, signOut } = useAuth();
+    // In a real app, user details like gender and age would come from your user object
+    const userDetails = {
+        gender: "Prefer not to say",
+        age: 30
+    }
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            setAvatarPreview(URL.createObjectURL(selectedFile));
+        }
+    };
+    
     const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
+
 
     return (
         <div className="space-y-8 max-w-4xl mx-auto">
@@ -32,12 +49,25 @@ export default function ProfilePage() {
                     <CardDescription>This is how your information appears on All Paws.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="flex items-center gap-6">
-                        <Avatar className="w-20 h-20">
-                            {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={user?.name} />}
-                            <AvatarFallback className="text-2xl">{user?.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div className="grid gap-2 flex-1">
+                    <div className="flex items-start gap-6">
+                        <div className="flex flex-col items-center gap-2">
+                           <Avatar className="w-24 h-24 border-2 border-primary/50">
+                                {avatarPreview ? (
+                                    <AvatarImage src={avatarPreview} alt={user?.name} />
+                                ) : (
+                                    avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={user?.name} />
+                                )}
+                                <AvatarFallback className="text-3xl">{user?.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                             <Button asChild variant="outline" size="sm">
+                                <label htmlFor="avatar-upload" className="cursor-pointer">
+                                    <Upload className="mr-2 h-4 w-4"/>
+                                    Change
+                                    <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleFileChange} />
+                                </label>
+                            </Button>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4 flex-1">
                             <div>
                                 <Label htmlFor="name">Name</Label>
                                 <Input id="name" defaultValue={user?.name} disabled />
@@ -45,6 +75,14 @@ export default function ProfilePage() {
                             <div>
                                 <Label htmlFor="email">Email</Label>
                                 <Input id="email" type="email" defaultValue={user?.email} disabled />
+                            </div>
+                            <div>
+                                <Label htmlFor="age">Age</Label>
+                                <Input id="age" defaultValue={userDetails.age} disabled />
+                            </div>
+                             <div>
+                                <Label htmlFor="gender">Gender</Label>
+                                <Input id="gender" defaultValue={userDetails.gender} disabled />
                             </div>
                         </div>
                     </div>

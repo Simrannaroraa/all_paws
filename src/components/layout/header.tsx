@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
@@ -15,8 +16,14 @@ import {
 import { Logo } from '@/components/logo';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, LogOut, User as UserIcon } from 'lucide-react';
+import { LayoutDashboard, LogOut, User as UserIcon, Menu } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet"
+import React from 'react';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -29,20 +36,28 @@ export function Header() {
   const { user, signOut, loading } = useAuth();
   const pathname = usePathname();
   const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
+  const [isScrolled, setIsScrolled] = React.useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
-  // Hide header on dashboard pages
-  if (pathname.startsWith('/dashboard')) {
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Hide header on certain pages
+  if (pathname.startsWith('/dashboard') || pathname.startsWith('/login') || pathname.startsWith('/onboarding')) {
     return null;
   }
-  
-  const isScrolled = false; // Add scroll detection if needed
 
   return (
     <header className={cn(
       "sticky top-0 z-50 w-full transition-all duration-300",
-      isScrolled ? "bg-background/80 backdrop-blur-sm shadow-md" : "bg-transparent"
+      isScrolled ? "bg-background/80 backdrop-blur-sm shadow-md" : ""
     )}>
-      <div className="container flex h-16 items-center px-4 md:px-6">
+      <div className="container flex h-20 items-center px-4 md:px-6">
         <Logo />
         <nav className="hidden md:flex items-center justify-center gap-6 text-sm font-medium flex-1">
           {navLinks.map((link) => (
@@ -51,21 +66,21 @@ export function Header() {
               href={link.href}
               className={cn(
                 "transition-colors hover:text-primary",
-                pathname === link.href ? "text-primary" : "text-muted-foreground"
+                pathname === link.href ? "text-primary font-semibold" : "text-muted-foreground"
               )}
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 ml-auto">
           {!loading && (
             <>
               {user ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                      <Avatar className="h-10 w-10">
+                      <Avatar className="h-10 w-10 border-2 border-primary/50">
                          {avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={user.name} />}
                         <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
                       </Avatar>
@@ -112,7 +127,44 @@ export function Header() {
               )}
             </>
           )}
-           {/* Mobile Menu Trigger can be added here */}
+           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="md:hidden">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Open navigation menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <div className="flex flex-col gap-6 p-6">
+                  <Logo />
+                  <nav className="flex flex-col gap-4 text-lg font-medium">
+                    {navLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        className={cn(
+                          "transition-colors hover:text-primary",
+                          pathname === link.href ? "text-primary" : "text-muted-foreground"
+                        )}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </nav>
+                  {!user && (
+                    <div className="flex flex-col gap-2 pt-4 border-t">
+                      <Button asChild>
+                        <Link href="/login">Sign Up</Link>
+                      </Button>
+                      <Button variant="ghost" asChild>
+                        <Link href="/login">Login</Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </SheetContent>
+            </Sheet>
         </div>
       </div>
     </header>

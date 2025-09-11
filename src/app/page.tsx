@@ -1,9 +1,13 @@
+
+"use client";
+
 import {Button} from '@/components/ui/button';
 import {Card, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {PawPrint, Stethoscope, Users, MessageSquare, MapPin, ArrowRight} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/hooks/use-auth';
 
 const features = [
   {
@@ -35,6 +39,7 @@ const features = [
 
 export default function Home() {
     const heroImage = PlaceHolderImages.find(img => img.id === 'hero-1');
+    const { user } = useAuth();
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -52,9 +57,15 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/login">Get Started</Link>
-                  </Button>
+                  {user ? (
+                     <Button asChild size="lg">
+                        <Link href="/dashboard">Go to Dashboard</Link>
+                     </Button>
+                  ) : (
+                    <Button asChild size="lg">
+                      <Link href="/login">Get Started</Link>
+                    </Button>
+                  )}
                   <Button asChild variant="outline" size="lg">
                     <Link href="/features">Learn More</Link>
                   </Button>
