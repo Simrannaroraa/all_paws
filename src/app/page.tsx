@@ -63,7 +63,7 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg" className="bg-gradient-to-br from-primary to-orange-400 text-primary-foreground shadow-lg hover:shadow-xl transition-shadow">
+                  <Button asChild size="lg">
                     <Link href="/login">Get Started</Link>
                   </Button>
                   <Button asChild variant="outline" size="lg">
