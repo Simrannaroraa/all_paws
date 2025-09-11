@@ -6,10 +6,9 @@ export const communityPosts = [
       avatarUrl: 'https://picsum.photos/seed/avatar1/100/100',
     },
     timestamp: '2h ago',
-    content: "Just adopted this little guy! Any tips for first-time puppy owners? 🐶 #newpuppy #doglovers",
+    content: "Just adopted this little guy! Any tips for first-time puppy owners? 🐶",
     imageUrl: 'https://picsum.photos/seed/pet1/400/300',
     likes: 125,
-    comments: 23,
   },
   {
     id: 2,
@@ -21,7 +20,6 @@ export const communityPosts = [
     content: "My cat, Mittens, has been loving her new scratching post. What are your cat's favorite toys?",
     imageUrl: 'https://picsum.photos/seed/pet2/400/300',
     likes: 88,
-    comments: 15,
   },
     {
     id: 3,
@@ -33,7 +31,6 @@ export const communityPosts = [
     content: "Enjoying a beautiful day at the park with my best friend. ❤️",
     imageUrl: 'https://picsum.photos/seed/pet5/400/300',
     likes: 210,
-    comments: 41,
   },
 ];
 
