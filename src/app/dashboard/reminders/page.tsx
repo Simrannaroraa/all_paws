@@ -16,6 +16,19 @@ import { cn } from '@/lib/utils';
 import { CalendarCheck, PlusCircle, Trash2, PawPrint } from 'lucide-react';
 import { useReminders } from '@/hooks/use-reminders';
 import { DayContent, DayProps } from 'react-day-picker';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+
+const generateTimeOptions = () => {
+    const options = [];
+    for (let i = 0; i < 24; i++) {
+        const hour = i.toString().padStart(2, '0');
+        options.push(`${hour}:00`);
+        options.push(`${hour}:30`);
+    }
+    return options;
+};
 
 export default function RemindersPage() {
     const [date, setDate] = useState<Date | undefined>(new Date());
@@ -26,6 +39,8 @@ export default function RemindersPage() {
     const [newTitle, setNewTitle] = useState('');
     const [newTime, setNewTime] = useState('');
     const [newDescription, setNewDescription] = useState('');
+
+    const timeOptions = generateTimeOptions();
 
     const selectedDateReminders = reminders.filter(r => date && isSameDay(r.date, date)).sort((a,b) => a.time.localeCompare(b.time));
 
@@ -154,9 +169,20 @@ export default function RemindersPage() {
                                         <Label htmlFor="title">Title</Label>
                                         <Input id="title" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="e.g., Vet Appointment" />
                                     </div>
-                                    <div className="space-y-2">
+                                     <div className="space-y-2">
                                         <Label htmlFor="time">Time</Label>
-                                        <Input id="time" type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)} />
+                                        <Select value={newTime} onValueChange={setNewTime}>
+                                            <SelectTrigger id="time">
+                                                <SelectValue placeholder="Select a time" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <ScrollArea className="h-48">
+                                                    {timeOptions.map(time => (
+                                                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                                                    ))}
+                                                </ScrollArea>
+                                            </SelectContent>
+                                        </Select>
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="description">Description (Optional)</Label>
