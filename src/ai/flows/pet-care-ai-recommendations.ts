@@ -19,11 +19,8 @@ const PetCareAIRecommendationsInputSchema = z.object({
   activityLevel: z
     .enum(['low', 'moderate', 'high'])
     .describe('The activity level of the pet (low, moderate, or high).'),
-  photoDataUri: z
-    .string()
-    .describe(
-      "A photo of a pet, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
+  healthHistory: z.string().optional().describe("A summary of the pet's health history (e.g., allergies, past illnesses)."),
+  behavioralTraits: z.string().optional().describe("A summary of the pet's behavioral traits (e.g., shy, energetic, good with kids)."),
 });
 export type PetCareAIRecommendationsInput = z.infer<typeof PetCareAIRecommendationsInputSchema>;
 
@@ -54,7 +51,8 @@ const prompt = ai.definePrompt({
   Age: {{{age}}} years
   Weight: {{{weight}}} kg
   Activity Level: {{{activityLevel}}}
-  Photo: {{media url=photoDataUri}}
+  {{#if healthHistory}}Health History: {{{healthHistory}}}{{/if}}
+  {{#if behavioralTraits}}Behavioral Traits: {{{behavioralTraits}}}{{/if}}
 
   Provide the output in a structured format with three sections:
   1.  **Nutrition Plan:** Specific food recommendations, portion sizes, and feeding schedule.

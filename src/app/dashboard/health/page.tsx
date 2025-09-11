@@ -12,6 +12,7 @@ import { Loader2, Sparkles, Upload, FileHeart, Stethoscope, HeartPulse, CheckCir
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import Image from "next/image";
+import { Textarea } from '@/components/ui/textarea';
 
 const fileToDataURI = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -27,19 +28,21 @@ const formSchema = z.object({
   age: z.coerce.number().min(0, "Age must be a positive number"),
   weight: z.coerce.number().min(0, "Weight must be a positive number"),
   activityLevel: z.enum(['low', 'moderate', 'high']),
+  healthHistory: z.string().optional(),
+  behavioralTraits: z.string().optional(),
 });
 
 export default function HealthPage() {
     // State for details analysis
-    const [detailsFile, setDetailsFile] = useState<File | null>(null);
-    const [detailsPreview, setDetailsPreview] = useState<string | null>(null);
     const [detailsResult, setDetailsResult] = useState<PetCareAIRecommendationsOutput | null>(null);
     const [detailsLoading, setDetailsLoading] = useState(false);
     const [formValues, setFormValues] = useState({
         breed: '',
         age: '',
         weight: '',
-        activityLevel: 'moderate' as 'low' | 'moderate' | 'high'
+        activityLevel: 'moderate' as 'low' | 'moderate' | 'high',
+        healthHistory: '',
+        behavioralTraits: ''
     });
 
     // State for photo analysis
@@ -50,15 +53,7 @@ export default function HealthPage() {
     
     const { toast } = useToast();
 
-    const handleDetailsFileChange = (e: React.ChangeEvent<HTMLInputChangeEvent>) => {
-        const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            setDetailsFile(selectedFile);
-            setDetailsPreview(URL.createObjectURL(selectedFile));
-        }
-    };
-
-    const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputChangeEvent>) => {
+    const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
             setPhotoFile(selectedFile);
@@ -66,7 +61,7 @@ export default function HealthPage() {
         }
     };
     
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormValues({ ...formValues, [e.target.id]: e.target.value });
     };
 
@@ -81,17 +76,11 @@ export default function HealthPage() {
             return;
         }
 
-        if (!detailsFile) {
-            toast({ variant: "destructive", title: "No file selected", description: "Please upload a photo of your pet for the details analysis." });
-            return;
-        }
-
         setDetailsLoading(true);
         setDetailsResult(null);
 
         try {
-            const photoDataUri = await fileToDataURI(detailsFile);
-            const response = await petCareAIRecommendations({ ...validation.data, photoDataUri });
+            const response = await petCareAIRecommendations({ ...validation.data });
             setDetailsResult(response);
         } catch (error) {
             console.error(error);
@@ -164,11 +153,12 @@ export default function HealthPage() {
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label>Photo</Label>
-                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border">
-                                {detailsPreview ? <Image src={detailsPreview} alt="Pet preview" width={100} height={100} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
-                                <Input type="file" accept="image/*" onChange={handleDetailsFileChange} className="mt-4" />
-                            </div>
+                             <Label htmlFor="healthHistory">Health History (optional)</Label>
+                             <Textarea id="healthHistory" placeholder="e.g., Allergic to chicken, seasonal skin issues" value={formValues.healthHistory} onChange={handleInputChange} />
+                        </div>
+                         <div className="space-y-2">
+                             <Label htmlFor="behavioralTraits">Behavioral Traits (optional)</Label>
+                             <Textarea id="behavioralTraits" placeholder="e.g., Shy around new people, loves to fetch" value={formValues.behavioralTraits} onChange={handleInputChange} />
                         </div>
                     </CardContent>
                     <CardFooter>
@@ -187,8 +177,8 @@ export default function HealthPage() {
                     <CardContent className="space-y-4">
                          <div className="space-y-2">
                             <Label>Photo</Label>
-                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border min-h-[305px]">
-                                {photoPreview ? <Image src={photoPreview} alt="Pet preview for photo analysis" width={100} height={100} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-8 h-8 text-muted-foreground" />}
+                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border min-h-[365px]">
+                                {photoPreview ? <Image src={photoPreview} alt="Pet preview for photo analysis" width={150} height={150} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-12 h-12 text-muted-foreground" />}
                                 <Input type="file" accept="image/*" onChange={handlePhotoFileChange} className="mt-4" />
                             </div>
                         </div>
