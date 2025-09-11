@@ -113,7 +113,7 @@ export function Header() {
                                 <div className="grid gap-1">
                                   <p className="font-semibold">{reminder.title}</p>
                                   <p className="text-xs text-muted-foreground">
-                                    {format(reminder.date, 'MMM d')} at {reminder.time}
+                                    {format(reminder.date, 'MMM d')} at {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
                                   </p>
                                 </div>
                             </DropdownMenuItem>

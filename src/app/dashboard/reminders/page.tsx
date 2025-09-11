@@ -49,7 +49,11 @@ export default function RemindersPage() {
     const hourOptions = generateTimeOptions('hour');
     const minuteOptions = generateTimeOptions('minute');
 
-    const selectedDateReminders = reminders.filter(r => date && isSameDay(r.date, date)).sort((a,b) => a.time.localeCompare(b.time));
+    const selectedDateReminders = reminders.filter(r => date && isSameDay(r.date, date)).sort((a,b) => {
+        const timeA = parseInt(a.time.replace(':', ''), 10);
+        const timeB = parseInt(b.time.replace(':', ''), 10);
+        return timeA - timeB;
+    });
 
     const handleAddReminder = () => {
         if (!newTitle || !newHour || !newMinute || !date) return;
@@ -67,7 +71,7 @@ export default function RemindersPage() {
         addReminder({
             id: crypto.randomUUID(),
             title: newTitle,
-            time: formattedTime,
+            time: format(new Date(0, 0, 0, hour24, parseInt(newMinute)), 'HH:mm'),
             description: newDescription,
             completed: false,
             date: date,
@@ -105,17 +109,15 @@ export default function RemindersPage() {
                                 onSelect={setDate}
                                 className="rounded-md"
                                 components={{
-                                    Day: ({ date, ...props }: DayProps) => {
-                                        const hasReminder = datesWithReminders.some(d => isSameDay(d, date));
+                                    Day: (props: DayProps) => {
+                                        const hasReminder = datesWithReminders.some(d => isSameDay(d, props.date));
                                         return (
-                                            <div
-                                                className={cn("relative flex items-center justify-center h-full w-full", props.selected && "font-bold")}
-                                                >
-                                                <DayContent date={date} {...props} />
+                                            <>
+                                                <DayContent {...props} />
                                                 {hasReminder && !props.outside && (
                                                     <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50" />
                                                 )}
-                                            </div>
+                                            </>
                                         );
                                     }
                                 }}
@@ -145,7 +147,7 @@ export default function RemindersPage() {
                                                     {reminder.title}
                                                 </label>
                                                 <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
-                                                    {reminder.time}
+                                                    {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
                                                 </p>
                                                 {reminder.description && (
                                                     <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
@@ -177,7 +179,7 @@ export default function RemindersPage() {
                         
                         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                             <DialogTrigger asChild>
-                                <Button className="w-full mt-auto">
+                                <Button className="w-full mt-auto" disabled={!date}>
                                     <PlusCircle className="mr-2 h-4 w-4" /> Add Reminder
                                 </Button>
                             </DialogTrigger>
@@ -226,5 +228,3 @@ export default function RemindersPage() {
         </div>
     );
 }
-
-    

@@ -4,12 +4,12 @@
 import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { parse, isBefore, isEqual, format } from 'date-fns';
+import { parse, isBefore, isEqual, format, startOfMinute } from 'date-fns';
 
 export interface Reminder {
     id: string;
     title: string;
-    time: string;
+    time: string; // Stored in HH:mm format
     description: string;
     completed: boolean;
     date: Date;
@@ -66,14 +66,16 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const checkReminders = useCallback(() => {
-    const now = new Date();
+    const now = startOfMinute(new Date()); // Check at the start of the current minute
     reminders.forEach(reminder => {
+      if (reminder.completed) return;
+      
       const reminderDateTime = parse(`${format(reminder.date, 'yyyy-MM-dd')} ${reminder.time}`, 'yyyy-MM-dd HH:mm', new Date());
 
-      if (!reminder.completed && (isEqual(now, reminderDateTime) || (isBefore(now, reminderDateTime) && reminderDateTime.getTime() - now.getTime() < 60000))) {
+      if (isEqual(now, reminderDateTime)) {
         toast({
           title: `Reminder: ${reminder.title}`,
-          description: `It's time for: ${reminder.description || 'No description'}. Time: ${reminder.time}`,
+          description: `It's time for: ${reminder.description || 'No description'}. Time: ${format(reminderDateTime, 'h:mm a')}`,
           action: (
             <Button size="sm" onClick={() => toggleReminder(reminder.id)}>
               Mark Completed
