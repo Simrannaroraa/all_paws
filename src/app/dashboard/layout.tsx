@@ -12,7 +12,7 @@ export default function DashboardLayout({
     <AuthGuard>
       <Header />
       <DashboardSidebar>
-        <div className="p-8 w-full flex justify-center">
+        <div className="p-8">
             {children}
         </div>
       </DashboardSidebar>
