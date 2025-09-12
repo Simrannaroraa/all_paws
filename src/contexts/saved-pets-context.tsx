@@ -39,7 +39,8 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
             return {
                 id: doc.id,
                 ...data,
-                savedAt: (data.savedAt as Timestamp).toDate(),
+                // Ensure savedAt exists before calling toDate()
+                savedAt: data.savedAt ? (data.savedAt as Timestamp).toDate() : new Date(),
             } as SavedPet;
         });
         // Sort on the client side
