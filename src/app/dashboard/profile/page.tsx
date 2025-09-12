@@ -69,9 +69,10 @@ export default function ProfilePage() {
                 const userDocRef = doc(db, 'users', user.uid);
                 await updateDoc(userDocRef, { avatarUrl });
 
-                if (user) {
-                    setAuthUser({ ...user, avatarUrl });
-                }
+                setAuthUser(prevUser => {
+                    if (!prevUser) return null;
+                    return { ...prevUser, avatarUrl };
+                });
 
                 toast({ title: 'Avatar updated!' });
             } catch (error) {
@@ -96,9 +97,10 @@ export default function ProfilePage() {
                 gender: editGender
             });
 
-            if (user) {
-                setAuthUser({ ...user, name: editName });
-            }
+            setAuthUser(prevUser => {
+                if (!prevUser) return null;
+                return { ...prevUser, name: editName };
+            });
             
             toast({ title: "Profile updated successfully!" });
             setIsEditModalOpen(false);
@@ -115,7 +117,7 @@ export default function ProfilePage() {
         <div className="space-y-8 max-w-4xl mx-auto">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Your Profile</h1>
-                <p className="text-muted-foreground">Manage your account information and pets.</p>
+                <p className="text-muted-foreground">Manage your account information.</p>
             </div>
 
             <Card className="shadow-lg">
@@ -128,7 +130,7 @@ export default function ProfilePage() {
                         <div className="flex flex-col items-center gap-2">
                            <label htmlFor="avatar-upload" className="cursor-pointer group relative">
                                 <Avatar className="w-24 h-24 border-2 border-primary/50">
-                                    {userDetails?.avatarUrl && <AvatarImage src={userDetails.avatarUrl} alt={user?.name} />}
+                                    {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user?.name} />}
                                     <AvatarFallback className="text-3xl">{user?.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
