@@ -28,9 +28,6 @@ import { useReminders } from '@/hooks/use-reminders';
 import { format } from 'date-fns';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
-import { db } from '@/lib/firebase';
-import { doc, onSnapshot } from 'firebase/firestore';
-
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -39,29 +36,14 @@ const navLinks = [
   { href: '/about', label: 'About' },
 ];
 
-interface UserDetails {
-    avatarUrl: string;
-}
-
 export function Header() {
   const { user, signOut, loading } = useAuth();
-  const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
   const { reminders, toggleReminder } = useReminders();
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
 
   const pendingReminders = reminders.filter(r => !r.completed);
-
-    useEffect(() => {
-        if (user) {
-            const unsub = onSnapshot(doc(db, "users", user.uid), (doc) => {
-                setUserDetails(doc.data() as UserDetails);
-            });
-            return () => unsub();
-        }
-    }, [user]);
-
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -147,7 +129,7 @@ export function Header() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-10 w-10 rounded-full">
                       <Avatar className="h-10 w-10 border-2 border-primary/50">
-                         {userDetails?.avatarUrl && <AvatarImage src={userDetails.avatarUrl} alt={user.name} />}
+                         {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} />}
                         <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </Button>
@@ -237,5 +219,3 @@ export function Header() {
     </header>
   );
 }
-
-    

@@ -60,7 +60,11 @@ export default function HistoryPage() {
                     historyData.push({ id: doc.id, ...doc.data() } as HistoryItem);
                 });
                 // Sort data on the client-side
-                historyData.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
+                historyData.sort((a, b) => {
+                    const dateA = a.createdAt ? a.createdAt.toDate().getTime() : 0;
+                    const dateB = b.createdAt ? b.createdAt.toDate().getTime() : 0;
+                    return dateB - dateA;
+                });
                 setHistory(historyData);
                 setLoading(false);
             }, (error) => {
@@ -199,7 +203,7 @@ export default function HistoryPage() {
                                             {getAnalysisIcon(item.type)}
                                             {getAnalysisTitle(item.type)}
                                         </CardTitle>
-                                        <CardDescription>{format(item.createdAt.toDate(), 'PPP p')}</CardDescription>
+                                        <CardDescription>{item.createdAt ? format(item.createdAt.toDate(), 'PPP p') : 'Date not available'}</CardDescription>
                                     </div>
                                 </div>
                             </CardHeader>

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode, Dispatch, SetStateAction } from 'react';
@@ -12,12 +13,13 @@ import {
     createUserWithEmailAndPassword,
     sendPasswordResetEmail,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, onSnapshot } from 'firebase/firestore';
 
 interface User {
   uid: string;
   name: string;
   email: string | null;
+  avatarUrl?: string;
 }
 
 interface AuthContextType {
@@ -41,24 +43,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
         const userDocRef = doc(db, 'users', firebaseUser.uid);
+        
+        // Use onSnapshot to listen for real-time updates to user document (like avatar change)
+        const unsubUserDoc = onSnapshot(userDocRef, (userDoc) => {
+            if (userDoc.exists()) {
+                 setUser({
+                    uid: firebaseUser.uid,
+                    name: userDoc.data().name,
+                    email: firebaseUser.email,
+                    avatarUrl: userDoc.data().avatarUrl
+                });
+            }
+        });
+
+        // Check if doc exists to create it on first login
         const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-             setUser({
-                uid: firebaseUser.uid,
-                name: userDoc.data().name,
-                email: firebaseUser.email,
-            });
-        } else {
+        if (!userDoc.exists()) {
             const name = firebaseUser.displayName || 'New User';
-             await setDoc(userDocRef, { name: name, email: firebaseUser.email });
+             await setDoc(userDocRef, { name: name, email: firebaseUser.email, avatarUrl: '' });
              setUser({
                 uid: firebaseUser.uid,
                 name: name,
                 email: firebaseUser.email,
+                avatarUrl: ''
             });
         }
+        
+        // Return the unsubscribe function for the user document listener
+        return () => unsubUserDoc();
       } else {
         setUser(null);
+        setLoading(false);
       }
       setLoading(false);
     });

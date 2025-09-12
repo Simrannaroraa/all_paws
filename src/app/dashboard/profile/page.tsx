@@ -13,7 +13,7 @@ import React, { useState, useEffect } from "react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { db, storage } from "@/lib/firebase";
-import { doc, getDoc, collection, addDoc, query, where, onSnapshot, updateDoc } from "firebase/firestore";
+import { doc, onSnapshot, collection, addDoc, query, where, updateDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 
@@ -35,7 +35,6 @@ export default function ProfilePage() {
     const { user, signOut, setUser: setAuthUser } = useAuth();
     const { toast } = useToast();
     
-    // User details from Firestore
     const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
     
@@ -85,6 +84,10 @@ export default function ProfilePage() {
 
                 const userDocRef = doc(db, 'users', user.uid);
                 await updateDoc(userDocRef, { avatarUrl });
+
+                if (user) {
+                    setAuthUser({ ...user, avatarUrl });
+                }
 
                 toast({ title: 'Avatar updated!' });
             } catch (error) {
