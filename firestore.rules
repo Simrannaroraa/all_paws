@@ -2,42 +2,33 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can read and update their own user document, and anyone can create one.
     match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow get, update: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
     }
 
-    // Rules for pets collection
     match /pets/{petId} {
-      // Allow users to get their own pet document
       allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
-      // Allow users to query for their own pets
       allow list: if request.auth != null && request.query.where.get("ownerId") == request.auth.uid;
-      // Allow users to create their own pets
       allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
     }
     
-    // Rules for history collection
     match /history/{historyId} {
-      // Allow users to read and create their own history entries
-      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow get: if request.auth != null && get(/databases/$(database)/documents/history/$(historyId)).data.userId == request.auth.uid;
       allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
       allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
-    // Rules for reminders collection
     match /reminders/{reminderId} {
-      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId == request.auth.uid;
-      allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId == request.auth.uid;
+        allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
-    // Rules for savedPets collection
     match /savedPets/{savedPetId} {
-      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId == request.auth.uid;
-      allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+        allow get, delete: if request.auth != null && get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId == request.auth.uid;
+        allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
   }
 }

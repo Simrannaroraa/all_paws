@@ -43,7 +43,8 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
                 savedAt: (data.savedAt as Timestamp).toDate(),
             } as SavedPet;
         });
-        setSavedPets(userSavedPets);
+        // Sort on the client side
+        setSavedPets(userSavedPets.sort((a, b) => b.savedAt.getTime() - a.savedAt.getTime()));
     });
 
     return () => unsubscribe();
