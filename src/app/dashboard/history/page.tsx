@@ -52,14 +52,15 @@ export default function HistoryPage() {
             setLoading(true);
             const q = query(
                 collection(db, "history"), 
-                where("userId", "==", user.uid),
-                orderBy("createdAt", "desc")
+                where("userId", "==", user.uid)
             );
             const unsubscribe = onSnapshot(q, (querySnapshot) => {
                 const historyData: HistoryItem[] = [];
                 querySnapshot.forEach((doc) => {
                     historyData.push({ id: doc.id, ...doc.data() } as HistoryItem);
                 });
+                // Sort data on the client-side
+                historyData.sort((a, b) => b.createdAt.toDate().getTime() - a.createdAt.toDate().getTime());
                 setHistory(historyData);
                 setLoading(false);
             }, (error) => {
@@ -224,5 +225,3 @@ export default function HistoryPage() {
         </div>
     );
 }
-
-    
