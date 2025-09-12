@@ -69,6 +69,7 @@ const firstTimeOwnerQuestions = [
   { question: "What's your living situation?", type: 'multiple-choice', options: ["Apartment", "House with a yard", "Farm or large property"] },
   { question: "How active are you?", type: 'multiple-choice', options: ["Couch potato", "Occasional walks", "Active daily"] },
   { question: "How much time can you dedicate to a pet daily?", type: 'multiple-choice', options: ["Under 1 hour", "1-2 hours", "More than 2 hours"] },
+  { question: "What behavioral traits are you looking for in a pet? (e.g., playful, calm, independent)", type: 'text' },
 ];
 
 export const petMatcherQuestions = {
@@ -81,7 +82,4 @@ export const petMatcherQuestions = {
     { question: "What's your current pet's temperament?", type: 'text' },
     { question: "What's your current pet's energy level?", type: 'multiple-choice', options: ['Low', 'Medium', 'High'] },
     { question: "Does your current pet have any allergies or health issues? (optional)", type: 'text' },
-    { question: "Are you looking for a new cat or a new dog?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
-    ...firstTimeOwnerQuestions
-  ]
-};
+    { question: "Are you looking for

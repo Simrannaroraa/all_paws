@@ -36,47 +36,6 @@ export type PetMatcherInput = z.infer<typeof PetMatcherInputSchema>;
 
 const PetMatcherOutputSchema = z.object({
   questions: z.array(PetMatcherQuestionSchema).optional().describe("A list of questions to ask the user."),
-  recommendations: z.array(PetMatcherRecommendationSchema).optional().describe("A list of 3 pet breed recommendations.")
-});
-export type PetMatcherOutput = z.infer<typeof PetMatcherOutputSchema>;
-
-
-export async function petMatcher(input: PetMatcherInput): Promise<PetMatcherOutput> {
-  return petMatcherFlow(input);
-}
-
-const generateRecommendationsPrompt = ai.definePrompt({
-    name: 'petMatcherRecommendationPrompt',
-    input: { schema: PetMatcherInputSchema },
-    output: { schema: z.object({ recommendations: z.array(PetMatcherRecommendationSchema) }) },
-    prompt: `You are an expert pet matchmaker AI. Based on the user's answers to the quiz, you will recommend 3 pet breeds that would be a great fit for them.
-
-The user is a '{{ownerType}}'.
-
-Here are their answers:
-{{#each answers}}
-Q: {{question}}
-A: {{answer}}
-{{/each}}
-
-Based on these answers, provide 3 pet breed recommendations. For each recommendation, provide the breed name, a match percentage, and a brief reasoning.
-`
-});
-
-
-const petMatcherFlow = ai.defineFlow(
-  {
-    name: 'petMatcherFlow',
-    inputSchema: PetMatcherInputSchema,
-    outputSchema: PetMatcherOutputSchema,
-  },
-  async (input) => {
-    if (input.stage === 'get-recommendations') {
-        const { output } = await generateRecommendationsPrompt(input);
-        return output || { recommendations: [] };
-    }
-    
-    // get-questions is no longer handled by AI
-    return {};
-  }
-);
+  recommendations: z.array(I found this file in my directory, but it is not listed in the files you provided:
+- src/ai/flows/pet-matcher-flow.ts
+Please update the file from the project.
