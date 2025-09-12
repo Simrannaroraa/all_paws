@@ -8,11 +8,10 @@ import { Button } from '@/components/ui/button';
 import { parse, isEqual, format, startOfMinute } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
+import { collection, query, onSnapshot, addDoc, updateDoc, deleteDoc, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
 
 export interface Reminder {
     id: string;
-    userId: string;
     title: string;
     time: string; // Stored in HH:mm format
     description: string;
@@ -40,7 +39,8 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    const q = query(collection(db, 'reminders'), where('userId', '==', user.uid));
+    const remindersColRef = collection(db, 'users', user.uid, 'reminders');
+    const q = query(remindersColRef);
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const userReminders = snapshot.docs.map(doc => {
         const data = doc.data();
@@ -60,22 +60,24 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
 
   const addReminder = async (reminder: Omit<Reminder, 'id' | 'userId'>) => {
     if (!user) return;
-    await addDoc(collection(db, 'reminders'), {
+    const remindersColRef = collection(db, 'users', user.uid, 'reminders');
+    await addDoc(remindersColRef, {
       ...reminder,
-      userId: user.uid,
       date: Timestamp.fromDate(reminder.date)
     });
   };
 
   const toggleReminder = async (id: string) => {
+    if (!user) return;
     const reminder = reminders.find(r => r.id === id);
     if (!reminder) return;
-    const reminderRef = doc(db, 'reminders', id);
+    const reminderRef = doc(db, 'users', user.uid, 'reminders', id);
     await updateDoc(reminderRef, { completed: !reminder.completed });
   };
   
   const deleteReminder = async (id: string) => {
-    const reminderRef = doc(db, 'reminders', id);
+    if (!user) return;
+    const reminderRef = doc(db, 'users', user.uid, 'reminders', id);
     await deleteDoc(reminderRef);
   };
 

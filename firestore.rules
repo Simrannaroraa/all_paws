@@ -2,44 +2,18 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    function isAuthenticated() {
-      return request.auth != null;
+  
+    // Users can only read and write to their own document and its subcollections.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
-
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    match /users/{userId} {
-      allow read, update: if isAuthenticated() && isOwner(userId);
-      allow create: if isAuthenticated();
-    }
-
-    match /pets/{petId} {
-      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.ownerId);
-      allow create: if isAuthenticated() && isOwner(request.resource.data.ownerId);
-    }
-
-    match /reminders/{reminderId} {
-      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.userId);
-      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
-    }
-
-    match /savedPets/{savedPetId} {
-      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.userId);
-      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
-    }
-
-    match /history/{historyId} {
-      allow read: if isAuthenticated() && isOwner(resource.data.userId);
-      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
-    }
-
-    match /posts/{postId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAuthenticated() && isOwner(resource.data.authorId);
+    
+    // Community posts are public to read for any authenticated user.
+    match /community/{postId} {
+      allow read: if request.auth != null;
+      // Users can create posts and only edit/delete their own.
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && request.resource.data.authorId == request.auth.uid;
     }
   }
 }

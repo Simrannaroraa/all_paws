@@ -64,8 +64,8 @@ export default function HealthPage() {
     const saveToHistory = async (type: 'details-analysis' | 'photo-analysis', data: any) => {
         if (!user) return;
         try {
-            await addDoc(collection(db, 'history'), {
-                userId: user.uid,
+            const historyColRef = collection(db, 'users', user.uid, 'history');
+            await addDoc(historyColRef, {
                 type,
                 data,
                 createdAt: serverTimestamp(),

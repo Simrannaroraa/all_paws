@@ -54,8 +54,8 @@ export default function MatchmakerPage() {
     const saveToHistory = async (data: any) => {
         if (!user) return;
         try {
-            await addDoc(collection(db, 'history'), {
-                userId: user.uid,
+            const historyColRef = collection(db, 'users', user.uid, 'history');
+            await addDoc(historyColRef, {
                 type: 'matchmaker-analysis',
                 data,
                 createdAt: serverTimestamp(),

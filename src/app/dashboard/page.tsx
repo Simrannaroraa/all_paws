@@ -9,7 +9,7 @@ import { ArrowRight, Camera, PawPrint, Trash2, HeartPulse, Upload, Loader2 } fro
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { db, storage } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, addDoc, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, onSnapshot, addDoc, deleteDoc, doc } from "firebase/firestore";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -73,7 +73,8 @@ export default function DashboardPage() {
 
     useEffect(() => {
         if (user) {
-            const q = query(collection(db, "pets"), where("ownerId", "==", user.uid));
+            const petsColRef = collection(db, "users", user.uid, "pets");
+            const q = query(petsColRef);
             const unsubscribe = onSnapshot(q, (querySnapshot) => {
                 const petsData: Pet[] = [];
                 querySnapshot.forEach((doc) => {
@@ -107,8 +108,8 @@ export default function DashboardPage() {
                 imageUrl = await getDownloadURL(snapshot.ref);
             }
 
-            await addDoc(collection(db, "pets"), {
-                ownerId: user.uid,
+            const petsColRef = collection(db, "users", user.uid, "pets");
+            await addDoc(petsColRef, {
                 name: newPetName,
                 type: newPetType,
                 age: parseInt(newPetAge, 10),
@@ -133,8 +134,10 @@ export default function DashboardPage() {
     };
 
     const handleRemovePet = async (petId: string) => {
+        if (!user) return;
         try {
-            await deleteDoc(doc(db, "pets", petId));
+            const petDocRef = doc(db, "users", user.uid, "pets", petId);
+            await deleteDoc(petDocRef);
             toast({ title: "Pet removed", description: "The pet has been removed from your profile." });
         } catch (error) {
             console.error("Error removing pet: ", error);

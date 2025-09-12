@@ -160,8 +160,8 @@ export default function TranslatorPage() {
       setResult(response);
 
       // Save to history
-      await addDoc(collection(db, 'history'), {
-        userId: user.uid,
+      const historyColRef = collection(db, 'users', user.uid, 'history');
+      await addDoc(historyColRef, {
         type: 'mood',
         data: {
           output: response

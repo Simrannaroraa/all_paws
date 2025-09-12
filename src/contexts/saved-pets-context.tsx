@@ -4,7 +4,7 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, deleteDoc, query, where, onSnapshot, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, query, onSnapshot, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
 
 export interface SavedPet {
     id?: string;
@@ -32,7 +32,8 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    const q = query(collection(db, 'savedPets'), where('userId', '==', user.uid));
+    const savedPetsColRef = collection(db, 'users', user.uid, 'savedPets');
+    const q = query(savedPetsColRef);
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userSavedPets = snapshot.docs
           .map(doc => {
@@ -60,16 +61,14 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
   const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'savedAt'>) => {
     if (!user) return;
     
-    // Save to savedPets collection
-    await addDoc(collection(db, 'savedPets'), {
+    const savedPetsColRef = collection(db, 'users', user.uid, 'savedPets');
+    await addDoc(savedPetsColRef, {
         ...pet,
-        userId: user.uid,
         savedAt: serverTimestamp(),
     });
 
-    // Save to history collection
-    await addDoc(collection(db, 'history'), {
-        userId: user.uid,
+    const historyColRef = collection(db, 'users', user.uid, 'history');
+    await addDoc(historyColRef, {
         type: 'saved-pet',
         data: pet,
         createdAt: serverTimestamp()
@@ -77,9 +76,11 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const removeSavedPet = async (breedName: string) => {
+    if (!user) return;
     const petToRemove = savedPets.find(p => p.breedName === breedName);
     if (petToRemove && petToRemove.id) {
-        await deleteDoc(doc(db, 'savedPets', petToRemove.id));
+        const petDocRef = doc(db, 'users', user.uid, 'savedPets', petToRemove.id);
+        await deleteDoc(petDocRef);
     }
   };
   

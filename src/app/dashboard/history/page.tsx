@@ -6,14 +6,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle, Puzzle, PawPrint, Bookmark } from "lucide-react";
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, query, onSnapshot, Timestamp, orderBy } from 'firebase/firestore';
 import { format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 
 interface HistoryItem {
     id: string;
-    userId: string;
     type: 'mood' | 'photo-analysis' | 'details-analysis' | 'matchmaker-analysis' | 'saved-pet';
     data: any;
     createdAt: Timestamp | null;
@@ -49,20 +48,13 @@ export default function HistoryPage() {
     useEffect(() => {
         if (user) {
             setLoading(true);
-            const q = query(
-                collection(db, "history"), 
-                where("userId", "==", user.uid)
-            );
+            const historyColRef = collection(db, "users", user.uid, "history");
+            const q = query(historyColRef, orderBy("createdAt", "desc"));
+            
             const unsubscribe = onSnapshot(q, (querySnapshot) => {
                 const historyData: HistoryItem[] = [];
                 querySnapshot.forEach((doc) => {
                     historyData.push({ id: doc.id, ...doc.data() } as HistoryItem);
-                });
-                
-                historyData.sort((a, b) => {
-                    const dateA = a.createdAt ? a.createdAt.toDate().getTime() : 0;
-                    const dateB = b.createdAt ? b.createdAt.toDate().getTime() : 0;
-                    return dateB - dateA;
                 });
                 
                 setHistory(historyData);
