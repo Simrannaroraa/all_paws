@@ -56,7 +56,7 @@ export default function RemindersPage() {
         return timeA - timeB;
     });
 
-    const handleAddReminder = () => {
+    const handleAddReminder = async () => {
         if (!newTitle || !newHour || !newMinute || !date) return;
         
         let hour24 = parseInt(newHour, 10);
@@ -67,10 +67,7 @@ export default function RemindersPage() {
             hour24 = 0;
         }
 
-        const formattedTime = `${hour24.toString().padStart(2, '0')}:${newMinute}`;
-
-        addReminder({
-            id: crypto.randomUUID(),
+        await addReminder({
             title: newTitle,
             time: format(new Date(0, 0, 0, hour24, parseInt(newMinute)), 'HH:mm'),
             description: newDescription,

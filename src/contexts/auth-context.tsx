@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, ReactNode, Dispatch, SetStateAction } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth, db } from '@/lib/firebase';
 import { 
@@ -22,6 +22,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
+  setUser: Dispatch<SetStateAction<User | null>>;
   loading: boolean;
   signIn: (email: string, pass: string) => Promise<any>;
   signUp: (name: string, email: string, pass: string) => Promise<any>;
@@ -48,8 +49,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 email: firebaseUser.email,
             });
         } else {
-            // This case should ideally not happen with email/password sign up
-            // but is a safeguard.
             const name = firebaseUser.displayName || 'New User';
              await setDoc(userDocRef, { name: name, email: firebaseUser.email });
              setUser({
@@ -80,8 +79,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await setDoc(doc(db, "users", firebaseUser.uid), {
           name,
           email,
+          gender: 'Prefer not to say',
+          age: null,
+          avatarUrl: ''
         });
-        router.push('/dashboard');
+        router.push('/onboarding');
       });
   };
 
@@ -95,7 +97,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const value = { user, loading, signIn, signOut, signUp, sendPasswordReset };
+  const value = { user, setUser, loading, signIn, signOut, signUp, sendPasswordReset };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

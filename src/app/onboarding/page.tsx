@@ -12,6 +12,11 @@ import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Upload, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
+import { db, storage } from '@/lib/firebase';
+import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { useToast } from '@/hooks/use-toast';
+
 
 const onboardingSteps = [
     { id: 'pet-type', title: "Tell us about your pet", description: "First, what kind of furry friend do you have?" },
@@ -21,7 +26,7 @@ const onboardingSteps = [
 
 export default function OnboardingPage() {
     const [step, setStep] = useState(0);
-    const [petType, setPetType] = useState('');
+    const [petType, setPetType] = useState<'Dog' | 'Cat' | ''>('');
     const [petName, setPetName] = useState('');
     const [petAge, setPetAge] = useState('');
     const [petImage, setPetImage] = useState<File | null>(null);
@@ -29,9 +34,11 @@ export default function OnboardingPage() {
     const [userName, setUserName] = useState('');
     const [userGender, setUserGender] = useState('');
     const [userAge, setUserAge] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
     const router = useRouter();
-    const { user } = useAuth();
+    const { user, setUser: setAuthUser } = useAuth();
+    const { toast } = useToast();
     
     // Pre-fill user name if available
     useState(() => {
@@ -54,13 +61,49 @@ export default function OnboardingPage() {
         }
     }
 
-    const handleFinish = () => {
-        // Here you would typically save the data to your backend
-        console.log({
-            petType, petName, petAge, petImage,
-            userName, userGender, userAge
-        });
-        router.push('/dashboard');
+    const handleFinish = async () => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in.' });
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            // 1. Update user details
+            const userDocRef = doc(db, 'users', user.uid);
+            await updateDoc(userDocRef, {
+                name: userName,
+                age: parseInt(userAge, 10),
+                gender: userGender,
+            });
+            // Update auth context
+            setAuthUser({ ...user, name: userName });
+
+            // 2. Add pet details
+            let imageUrl: string | null = null;
+            if (petImage) {
+                const storageRef = ref(storage, `pets/${user.uid}/${petImage.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(storageRef, petImage);
+                imageUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "pets"), {
+                ownerId: user.uid,
+                name: petName,
+                type: petType,
+                age: parseInt(petAge, 10),
+                imageUrl: imageUrl,
+            });
+            
+            toast({ title: 'Success', description: 'Your information has been saved.' });
+            router.push('/dashboard');
+
+        } catch (error) {
+            console.error("Error during onboarding:", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Could not save your information.' });
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     const handleSkip = () => {
@@ -89,7 +132,7 @@ export default function OnboardingPage() {
         switch (step) {
             case 0:
                 return (
-                    <RadioGroup value={petType} onValueChange={setPetType} className="space-y-2">
+                    <RadioGroup value={petType} onValueChange={(v) => setPetType(v as 'Dog' | 'Cat')} className="space-y-2">
                         {['Dog', 'Cat'].map(type => (
                              <Label key={type} htmlFor={type} className="flex items-center p-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground">
                                 <RadioGroupItem value={type} id={type} className="sr-only" />
@@ -174,7 +217,9 @@ export default function OnboardingPage() {
                     {step < totalSteps - 1 ? (
                         <Button onClick={handleNext} disabled={!isCurrentStepValid()}>Next</Button>
                     ) : (
-                        <Button onClick={handleFinish} disabled={!isCurrentStepValid()}>Finish</Button>
+                        <Button onClick={handleFinish} disabled={!isCurrentStepValid() || isSaving}>
+                            {isSaving ? 'Saving...' : 'Finish'}
+                        </Button>
                     )}
                 </CardFooter>
              </Card>

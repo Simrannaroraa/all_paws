@@ -4,10 +4,14 @@
 import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { parse, isBefore, isEqual, format, startOfMinute } from 'date-fns';
+import { parse, isEqual, format, startOfMinute } from 'date-fns';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 
 export interface Reminder {
     id: string;
+    userId: string;
     title: string;
     time: string; // Stored in HH:mm format
     description: string;
@@ -17,7 +21,7 @@ export interface Reminder {
 
 interface ReminderContextType {
   reminders: Reminder[];
-  addReminder: (reminder: Reminder) => void;
+  addReminder: (reminder: Omit<Reminder, 'id' | 'userId'>) => Promise<void>;
   toggleReminder: (id: string) => void;
   deleteReminder: (id: string) => void;
 }
@@ -26,47 +30,54 @@ export const ReminderContext = createContext<ReminderContextType | undefined>(un
 
 export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const { user } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
-    try {
-      const storedReminders = localStorage.getItem('all-paws-reminders');
-      if (storedReminders) {
-        // Dates need to be parsed back from strings
-        const parsedReminders = JSON.parse(storedReminders).map((r: any) => ({
-            ...r,
-            date: new Date(r.date)
-        }));
-        setReminders(parsedReminders);
-      }
-    } catch (error) {
-      console.error("Failed to parse reminders from localStorage", error);
-      localStorage.removeItem('all-paws-reminders');
+    if (!user) {
+      setReminders([]);
+      return;
     }
-  }, []);
 
-  useEffect(() => {
-    try {
-        localStorage.setItem('all-paws-reminders', JSON.stringify(reminders));
-    } catch (error) {
-        console.error("Failed to save reminders to localStorage", error);
-    }
-  }, [reminders]);
+    const q = query(collection(db, 'reminders'), where('userId', '==', user.uid));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const userReminders = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          date: (data.date as Timestamp).toDate(),
+        } as Reminder;
+      });
+      setReminders(userReminders);
+    });
 
-  const addReminder = (reminder: Reminder) => {
-    setReminders(prev => [...prev, reminder]);
+    return () => unsubscribe();
+  }, [user]);
+
+  const addReminder = async (reminder: Omit<Reminder, 'id' | 'userId'>) => {
+    if (!user) return;
+    await addDoc(collection(db, 'reminders'), {
+      ...reminder,
+      userId: user.uid,
+    });
   };
 
-  const toggleReminder = (id: string) => {
-    setReminders(reminders.map(r => r.id === id ? { ...r, completed: !r.completed } : r));
+  const toggleReminder = async (id: string) => {
+    const reminder = reminders.find(r => r.id === id);
+    if (!reminder) return;
+    const reminderRef = doc(db, 'reminders', id);
+    await updateDoc(reminderRef, { completed: !reminder.completed });
   };
   
-  const deleteReminder = (id: string) => {
-    setReminders(reminders.filter(r => r.id !== id));
+  const deleteReminder = async (id: string) => {
+    const reminderRef = doc(db, 'reminders', id);
+    await deleteDoc(reminderRef);
   };
 
   const checkReminders = useCallback(() => {
-    const now = startOfMinute(new Date()); // Check at the start of the current minute
+    if (!user) return;
+    const now = startOfMinute(new Date());
     reminders.forEach(reminder => {
       if (reminder.completed) return;
       
@@ -85,7 +96,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
         });
       }
     });
-  }, [reminders, toast, toggleReminder]);
+  }, [reminders, user, toast, toggleReminder]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -94,7 +105,6 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
 
     return () => clearInterval(interval);
   }, [checkReminders]);
-
 
   const value = { reminders, addReminder, toggleReminder, deleteReminder };
 
