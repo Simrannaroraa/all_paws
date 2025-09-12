@@ -1,33 +1,40 @@
-
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can only read and write their own data
+    // Default to deny all access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users can read and update their own profile information.
+    // User documents are created during signup.
     match /users/{userId} {
-      allow read, write: if request.auth.uid == userId;
+      allow read, update: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Pets can be read by anyone, but only created, updated, or deleted by the owner
+    // Users can manage their own pets.
     match /pets/{petId} {
-      allow read;
-      allow create, update, delete: if request.auth.uid == request.resource.data.ownerId;
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/pets/$(petId)).data.ownerId;
     }
 
-    // Reminders can only be managed by the user who created them
+    // Users can manage their own reminders.
     match /reminders/{reminderId} {
-      allow read, write: if request.auth.uid == resource.data.userId;
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId;
+    }
+
+    // Users can manage their own saved pets.
+    match /savedPets/{savedPetId} {
+      allow read, create, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read, create, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId;
     }
     
-    // Saved pets can only be managed by the user who saved them
-    match /savedPets/{savedPetId} {
-        allow read, write: if request.auth.uid == resource.data.userId;
-    }
-
-    // History can only be created and read by the user
+    // Users can create and read their own history records.
     match /history/{historyId} {
-        allow read, create: if request.auth.uid == resource.data.userId;
+      allow read, create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/history/$(historyId)).data.userId;
     }
   }
 }
