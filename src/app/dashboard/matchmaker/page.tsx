@@ -48,6 +48,8 @@ export default function MatchmakerPage() {
 
         if (currentQuestionIndex < questions.length - 1) {
             setCurrentQuestionIndex(currentQuestionIndex + 1);
+        } else {
+            handleAnalyze(newAnswers);
         }
     };
 
@@ -65,18 +67,20 @@ export default function MatchmakerPage() {
         }
     }
     
-    const handleAnalyze = async () => {
+    const handleAnalyze = async (finalAnswers: Answer[]) => {
         setLoading(true);
         try {
             const response = await petMatcher({ 
                 ownerType: ownerType!,
-                answers,
+                answers: finalAnswers,
                 stage: 'get-recommendations'
             });
             if (response.recommendations) {
                 setRecommendations(response.recommendations);
                 setStep('results');
-                await saveToHistory({ input: { ownerType, answers }, output: response.recommendations });
+                await saveToHistory({ input: { ownerType, answers: finalAnswers }, output: response.recommendations });
+            } else {
+                 toast({ variant: "destructive", title: "Error", description: "Could not generate recommendations." });
             }
         } catch (error) {
              toast({ variant: "destructive", title: "Error", description: "Could not generate recommendations." });
@@ -129,7 +133,7 @@ export default function MatchmakerPage() {
             
             <Card className="shadow-2xl">
                 <CardContent className="p-6 min-h-[350px] flex flex-col justify-center">
-                    {loading && step !== 'results' && (
+                    {loading && (
                          <div className="flex flex-col items-center justify-center text-center">
                             <Sparkles className="w-12 h-12 text-primary animate-pulse mb-4" />
                             <p className="text-muted-foreground">AI is analyzing...</p>
@@ -179,7 +183,11 @@ export default function MatchmakerPage() {
                                         placeholder="Your answer..."
                                     />
                                      <div className="flex justify-end pt-4">
-                                        <Button type="submit">Next</Button>
+                                        {currentQuestionIndex < questions.length - 1 ? (
+                                            <Button type="submit">Next</Button>
+                                        ) : (
+                                            <Button type="submit">Analyze My Match</Button>
+                                        )}
                                     </div>
                                  </form>
                             )}
@@ -187,8 +195,8 @@ export default function MatchmakerPage() {
                                 <Button variant="ghost" onClick={handleBack}>
                                     <ArrowLeft className="mr-2 h-4 w-4" /> Back
                                 </Button>
-                                {currentQuestionIndex === questions.length - 1 && currentQuestion.type !== 'text' && (
-                                    <Button onClick={handleAnalyze} disabled={loading}>
+                                {currentQuestionIndex === questions.length - 1 && currentQuestion.type === 'multiple-choice' && (
+                                    <Button onClick={() => handleAnalyze(answers)} disabled={loading}>
                                         {loading ? <><Sparkles className="mr-2 h-4 w-4 animate-pulse"/>AI is analyzing...</> : <>Analyze My Match</>}
                                     </Button>
                                 )}
@@ -242,5 +250,7 @@ export default function MatchmakerPage() {
         </div>
     );
 }
+
+    
 
     
