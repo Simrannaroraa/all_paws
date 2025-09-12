@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
@@ -95,11 +94,6 @@ export default function MatchmakerPage() {
             </div>
             
             <Card className="shadow-2xl">
-                {step !== 'initial' && (
-                    <CardHeader>
-                        <Progress value={progress} className="w-full" />
-                    </CardHeader>
-                )}
                 <CardContent className="p-6 min-h-[350px] flex flex-col justify-center">
                     {loading && step !== 'results' && (
                          <div className="flex flex-col items-center justify-center text-center">
