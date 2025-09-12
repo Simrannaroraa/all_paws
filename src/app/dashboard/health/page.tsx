@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { cn } from '@/lib/utils';
 
 
 const fileToDataURI = (file: File): Promise<string> => {
@@ -55,6 +56,7 @@ export default function HealthPage() {
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [photoResult, setPhotoResult] = useState<PetPhotoHealthAnalysisOutput | null>(null);
     const [photoLoading, setPhotoLoading] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
     
     const { toast } = useToast();
     const { user } = useAuth();
@@ -73,11 +75,36 @@ export default function HealthPage() {
         }
     }
 
-    const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFile = e.target.files?.[0];
+    const processFile = (selectedFile: File) => {
         if (selectedFile) {
             setPhotoFile(selectedFile);
             setPhotoPreview(URL.createObjectURL(selectedFile));
+        }
+    };
+
+    const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            processFile(selectedFile);
+        }
+    };
+
+    const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "dragenter" || e.type === "dragover") {
+            setIsDragging(true);
+        } else if (e.type === "dragleave") {
+            setIsDragging(false);
+        }
+    };
+    
+    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            processFile(e.dataTransfer.files[0]);
         }
     };
     
@@ -199,9 +226,24 @@ export default function HealthPage() {
                     <CardContent className="space-y-4">
                          <div className="space-y-2">
                             <Label>Photo</Label>
-                            <div className="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border min-h-[365px]">
-                                {photoPreview ? <Image src={photoPreview} alt="Pet preview for photo analysis" width={150} height={150} className="object-cover rounded-lg aspect-square" /> : <Upload className="w-12 h-12 text-muted-foreground" />}
-                                <Input type="file" accept="image/*" onChange={handlePhotoFileChange} className="mt-4" />
+                             <div 
+                                onDragEnter={handleDrag} 
+                                onDragOver={handleDrag} 
+                                onDragLeave={handleDrag} 
+                                onDrop={handleDrop}
+                                className={cn(
+                                    "flex flex-col items-center justify-center w-full p-4 border-2 border-dashed rounded-lg border-border min-h-[365px] transition-colors",
+                                    isDragging && "border-primary bg-primary/10"
+                                )}>
+                                {photoPreview ? (
+                                    <Image src={photoPreview} alt="Pet preview for photo analysis" width={150} height={150} className="object-cover rounded-lg aspect-square" />
+                                 ) : (
+                                    <div className="text-center">
+                                        <Upload className="w-12 h-12 text-muted-foreground mx-auto" />
+                                        <p className="mt-2 text-sm text-muted-foreground">Drag & drop or click to upload</p>
+                                    </div>
+                                )}
+                                <Input type="file" id="photo-upload" accept="image/*" onChange={handlePhotoFileChange} className="mt-4" />
                             </div>
                         </div>
                     </CardContent>
