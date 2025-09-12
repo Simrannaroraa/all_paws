@@ -2,33 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Users can read and update their own user document, and anyone can create one.
     match /users/{userId} {
-      allow get, update: if request.auth != null && request.auth.uid == userId;
+      allow read, update: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
     }
 
-    match /pets/{petId} {
-      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
-      allow list: if request.auth != null && request.query.where.get("ownerId") == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
-    }
-    
-    match /history/{historyId} {
-      allow get: if request.auth != null && get(/databases/$(database)/documents/history/$(historyId)).data.userId == request.auth.uid;
-      allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    // A user can query their own documents, and perform any operation on them.
+    match /pets/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.ownerId;
     }
 
-    match /reminders/{reminderId} {
-        allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId == request.auth.uid;
-        allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
-        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    match /history/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
     }
 
-    match /savedPets/{savedPetId} {
-        allow get, delete: if request.auth != null && get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId == request.auth.uid;
-        allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
-        allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+    match /reminders/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
+    }
+
+    match /savedPets/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
     }
   }
 }
