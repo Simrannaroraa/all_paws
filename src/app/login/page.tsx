@@ -16,19 +16,19 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from '@/hooks/use-auth';
 import Link from 'next/link';
-import { useToast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
 
 export default function LoginPage() {
   const { signIn, signUp } = useAuth();
-  const { toast } = useToast();
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
   
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
+  const [signupError, setSignupError] = useState('');
   
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -36,22 +36,20 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    setLoginError('');
     signIn(loginEmail, loginPassword).catch(error => {
-      if (error.code === 'auth/invalid-credential') {
-        toast({ variant: 'destructive', title: 'Login Failed', description: "Invalid credentials. Please check your email and password." });
-      } else {
-        toast({ variant: 'destructive', title: 'Login Failed', description: error.message });
-      }
+      setLoginError("Invalid credentials. Please check your email and password.");
     });
   };
   
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
+    setSignupError('');
     signUp(signupName, signupEmail, signupPassword).catch(error => {
       if (error.code === 'auth/email-already-in-use') {
-        toast({ variant: 'destructive', title: 'Sign Up Failed', description: "An account with this email already exists. Please try logging in." });
+        setSignupError("An account with this email already exists. Please try logging in.");
       } else {
-        toast({ variant: 'destructive', title: 'Sign Up Failed', description: error.message });
+        setSignupError("Invalid credentials. Please try again.");
       }
     });
   };
@@ -66,8 +64,8 @@ export default function LoginPage() {
               Sign in to your account or create a new one to get started.
             </CardDescription>
             <TabsList className="grid w-full grid-cols-2 mx-auto mt-4">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              <TabsTrigger value="login" onClick={() => setSignupError('')}>Login</TabsTrigger>
+              <TabsTrigger value="signup" onClick={() => setLoginError('')}>Sign Up</TabsTrigger>
             </TabsList>
           </CardHeader>
           
@@ -94,9 +92,10 @@ export default function LoginPage() {
                       className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
                       onClick={() => setShowLoginPassword(prev => !prev)}
                     >
-                      {showLoginPassword ? <EyeOff /> : <Eye />}
+                      {showLoginPassword ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                     </Button>
                   </div>
+                  {loginError && <p className="text-sm text-destructive mt-1">{loginError}</p>}
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-4">
@@ -127,9 +126,10 @@ export default function LoginPage() {
                       className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
                       onClick={() => setShowSignupPassword(prev => !prev)}
                     >
-                      {showSignupPassword ? <EyeOff /> : <Eye />}
+                      {showSignupPassword ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                     </Button>
                   </div>
+                  {signupError && <p className="text-sm text-destructive mt-1">{signupError}</p>}
                 </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-4">
