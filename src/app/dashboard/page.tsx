@@ -5,17 +5,28 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { ArrowRight, Camera, PawPrint, Edit, HeartPulse, Upload, Loader2 } from "lucide-react";
+import { ArrowRight, Camera, PawPrint, Trash2, HeartPulse, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { db, storage } from "@/lib/firebase";
-import { collection, query, where, onSnapshot, addDoc } from "firebase/firestore";
+import { collection, query, where, onSnapshot, addDoc, deleteDoc, doc } from "firebase/firestore";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const quickActions = [
     {
@@ -121,6 +132,16 @@ export default function DashboardPage() {
         }
     };
 
+    const handleRemovePet = async (petId: string) => {
+        try {
+            await deleteDoc(doc(db, "pets", petId));
+            toast({ title: "Pet removed", description: "The pet has been removed from your profile." });
+        } catch (error) {
+            console.error("Error removing pet: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to remove pet.' });
+        }
+    };
+
 
     return (
         <div className="space-y-8">
@@ -176,22 +197,44 @@ export default function DashboardPage() {
                             <p className="text-sm text-muted-foreground">Click "Add Pet" to introduce your furry friend.</p>
                         </div>
                     ) : (
-                        myPets.map((pet, index) => (
-                            <div key={index} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
-                                <Image 
-                                    src={pet.imageUrl || `https://picsum.photos/seed/pet${index}/80/80`}
-                                    alt={pet.name}
-                                    width={80}
-                                    height={80}
-                                    className="rounded-full object-cover w-20 h-20"
-                                />
-                                <div>
+                        myPets.map((pet) => (
+                            <div key={pet.id} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
+                                {pet.imageUrl ? (
+                                    <Image 
+                                        src={pet.imageUrl}
+                                        alt={pet.name}
+                                        width={80}
+                                        height={80}
+                                        className="rounded-full object-cover w-20 h-20"
+                                    />
+                                ) : (
+                                    <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center">
+                                        <PawPrint className="w-8 h-8 text-muted-foreground"/>
+                                    </div>
+                                )}
+                                <div className="flex-1">
                                     <h3 className="font-semibold text-lg">{pet.name}</h3>
                                     <p className="text-sm text-muted-foreground">{pet.type}, {pet.age} years old</p>
                                 </div>
-                                <Button variant="ghost" size="icon" className="ml-auto" disabled>
-                                    <Edit className="h-4 w-4"/>
-                                </Button>
+                                 <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="icon" className="ml-auto">
+                                            <Trash2 className="h-4 w-4 text-destructive/70"/>
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete {pet.name} from your profile.
+                                        </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleRemovePet(pet.id)} className="bg-destructive hover:bg-destructive/90">Delete</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
                             </div>
                         ))
                     )}
@@ -237,7 +280,7 @@ export default function DashboardPage() {
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? 'Saving...' : 'Save Pet'}</Button>
+                            <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</> : 'Save Pet'}</Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>
@@ -246,3 +289,5 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
