@@ -82,4 +82,5 @@ export const petMatcherQuestions = {
     { question: "What's your current pet's temperament?", type: 'text' },
     { question: "What's your current pet's energy level?", type: 'multiple-choice', options: ['Low', 'Medium', 'High'] },
     { question: "Does your current pet have any allergies or health issues? (optional)", type: 'text' },
-    { question: "Are you looking for
+  ],
+};
