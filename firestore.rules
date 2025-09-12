@@ -1,35 +1,45 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check ownership
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
     function isOwner(userId) {
       return request.auth.uid == userId;
     }
 
-    // Users can read and update their own profile.
     match /users/{userId} {
-      allow read, update: if isOwner(userId);
+      allow read, update: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated();
     }
 
-    // Users can manage their own pets.
     match /pets/{petId} {
-      allow read, create, update, delete: if isOwner(request.resource.data.ownerId);
+      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.ownerId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.ownerId);
     }
 
-    // Users can manage their own reminders.
     match /reminders/{reminderId} {
-      allow read, create, update, delete: if isOwner(request.resource.data.userId);
-    }
-    
-    // Users can manage their own saved pets.
-    match /savedPets/{savedPetId} {
-      allow read, create, update, delete: if isOwner(request.resource.data.userId);
+      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
     }
 
-    // Users can create and read their own history.
+    match /savedPets/{savedPetId} {
+      allow read, update, delete: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+    }
+
     match /history/{historyId} {
-      allow read, create: if isOwner(request.resource.data.userId);
+      allow read: if isAuthenticated() && isOwner(resource.data.userId);
+      allow create: if isAuthenticated() && isOwner(request.resource.data.userId);
+    }
+
+    match /posts/{postId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && isOwner(resource.data.authorId);
     }
   }
 }
