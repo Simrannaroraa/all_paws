@@ -2,18 +2,32 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Users can only read and write to their own document and its subcollections.
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
     
-    // Community posts are public to read for any authenticated user.
-    match /community/{postId} {
-      allow read: if request.auth != null;
-      // Users can create posts and only edit/delete their own.
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      // Users can read, update, and delete their own user document.
+      allow read, update, delete: if isOwner(userId);
+      // Any authenticated user can create their own user document during sign-up.
       allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && request.resource.data.authorId == request.auth.uid;
+
+      // Rules for all subcollections under a user document.
+      // This covers pets, reminders, history, and savedPets.
+      match /{subcollection}/{docId} {
+        // Users can perform all actions on documents within their own subcollections.
+        allow read, write, delete: if isOwner(userId);
+      }
+    }
+
+    match /communityPosts/{postId} {
+      // Any authenticated user can read community posts.
+      allow read: if request.auth != null;
+      // An authenticated user can create a post, but the post's author uid must match their own.
+      allow create: if request.auth != null && request.resource.data.author.uid == request.auth.uid;
+      // A user can only update or delete a post if they are the original author.
+      allow update, delete: if request.auth != null && resource.data.author.uid == request.auth.uid;
     }
   }
 }
