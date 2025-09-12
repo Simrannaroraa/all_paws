@@ -2,8 +2,8 @@
 "use client";
 
 import {Button} from '@/components/ui/button';
-import {Card, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
-import {PawPrint, Stethoscope, Users, MessageSquare, MapPin, ArrowRight, CalendarCheck} from 'lucide-react';
+import {Card, CardDescription, CardHeader, CardTitle, CardContent} from '@/components/ui/card';
+import {PawPrint, Stethoscope, Users, MessageSquare, MapPin, ArrowRight, CalendarCheck, UserPlus, Sparkles} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -41,6 +41,24 @@ const features = [
     href: '/features#reminders',
   }
 ];
+
+const howItWorksSteps = [
+  {
+    icon: <UserPlus className="h-8 w-8 text-primary" />,
+    title: 'Create Your Profile',
+    description: 'Sign up and create a personalized profile for you and your pet to unlock all features.'
+  },
+  {
+    icon: <Sparkles className="h-8 w-8 text-primary" />,
+    title: 'Access AI Tools',
+    description: "Use our AI-powered tools like the Mood Translator and Health Scanner to get insights about your pet."
+  },
+  {
+    icon: <Users className="h-8 w-8 text-primary" />,
+    title: 'Join the Community',
+    description: 'Connect with other pet lovers, share stories, and get advice in our community forum.'
+  },
+]
 
 export default function Home() {
     const heroImage = PlaceHolderImages.find(img => img.id === 'hero-1');
@@ -120,6 +138,35 @@ export default function Home() {
                       </div>
                     </CardHeader>
                   </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="w-full py-12 md:py-24 lg:py-32">
+          <div className="container px-4 md:px-6">
+            <div className="flex flex-col items-center justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">How It Works</h2>
+                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                  Getting started with All Paws is as easy as one, two, three.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto grid max-w-5xl items-stretch gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-3 pt-12">
+              {howItWorksSteps.map((step, index) => (
+                <Card key={index} className="h-full flex flex-col hover:shadow-xl transition-shadow duration-300 ease-in-out">
+                  <CardHeader>
+                    <div className="flex items-center gap-4">
+                      <div className="bg-primary/10 p-3 rounded-lg">
+                        {step.icon}
+                      </div>
+                      <CardTitle className="font-headline">{step.title}</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-muted-foreground">{step.description}</p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
