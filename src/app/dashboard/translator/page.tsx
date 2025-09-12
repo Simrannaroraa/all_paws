@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -10,6 +11,10 @@ import { Loader2, Upload, Sparkles, AlertCircle, Heart, Bone } from 'lucide-reac
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import Image from 'next/image';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+
 
 // Helper to get an emoji for a mood
 const getMoodEmoji = (mood: string) => {
@@ -38,6 +43,7 @@ export default function TranslatorPage() {
   const [result, setResult] = useState<PetMoodTranslatorOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -49,11 +55,11 @@ export default function TranslatorPage() {
   };
 
   const handleTranslate = async () => {
-    if (!file) {
+    if (!file || !user) {
       toast({
         variant: "destructive",
-        title: "No file selected",
-        description: "Please upload a photo of your pet.",
+        title: "No file or user",
+        description: "Please upload a photo and make sure you are logged in.",
       });
       return;
     }
@@ -64,6 +70,18 @@ export default function TranslatorPage() {
       const photoDataUri = await fileToDataURI(file);
       const response = await petMoodTranslator({ photoDataUri });
       setResult(response);
+
+      // Save to history
+      await addDoc(collection(db, 'history'), {
+        userId: user.uid,
+        type: 'mood',
+        data: {
+          photo: preview,
+          output: response
+        },
+        createdAt: serverTimestamp(),
+      });
+
     } catch (error) {
       console.error(error);
       toast({
@@ -158,3 +176,5 @@ export default function TranslatorPage() {
     </div>
   );
 }
+
+    

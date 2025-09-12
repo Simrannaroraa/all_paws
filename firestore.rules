@@ -1,21 +1,27 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Users can read their own user document, and anyone can create a user document
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
     }
 
+    // Users can CUD their own pets, and query/get their own pets
     match /pets/{petId} {
-      // Allow user to get a single pet document if they are the owner
-      allow get: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
-      
-      // Allow user to list pets if they are querying for their own pets
-      allow list: if request.auth != null && request.query.where.get('ownerId', '') == request.auth.uid;
-
-      // Allow user to create, update, delete their own pets
-      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow create, update, delete: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+      allow get: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow list: if request.auth != null && request.query.where.get("ownerId") == request.auth.uid;
+    }
+    
+    // Users can CUD their own history, and query/get their own history
+    match /history/{historyId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow get: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
     }
   }
 }
+
+    

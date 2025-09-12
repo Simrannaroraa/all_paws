@@ -1,7 +1,113 @@
+
+"use client";
+
+import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { History } from "lucide-react";
+import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle } from "lucide-react";
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { collection, query, where, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
+import { format } from 'date-fns';
+import Image from 'next/image';
+import { Skeleton } from '@/components/ui/skeleton';
+
+interface HistoryItem {
+    id: string;
+    userId: string;
+    type: 'mood' | 'photo-analysis' | 'details-analysis';
+    data: any;
+    createdAt: Timestamp;
+}
+
+const getAnalysisIcon = (type: HistoryItem['type']) => {
+    switch (type) {
+        case 'mood': return <Camera className="w-5 h-5 text-primary" />;
+        case 'photo-analysis': return <FileHeart className="w-5 h-5 text-primary" />;
+        case 'details-analysis': return <HeartPulse className="w-5 h-5 text-primary" />;
+        default: return <History className="w-5 h-5 text-primary" />;
+    }
+}
 
 export default function HistoryPage() {
+    const { user } = useAuth();
+    const [history, setHistory] = useState<HistoryItem[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (user) {
+            setLoading(true);
+            const q = query(
+                collection(db, "history"), 
+                where("userId", "==", user.uid),
+                orderBy("createdAt", "desc")
+            );
+            const unsubscribe = onSnapshot(q, (querySnapshot) => {
+                const historyData: HistoryItem[] = [];
+                querySnapshot.forEach((doc) => {
+                    historyData.push({ id: doc.id, ...doc.data() } as HistoryItem);
+                });
+                setHistory(historyData);
+                setLoading(false);
+            });
+            return () => unsubscribe();
+        } else {
+            setLoading(false);
+        }
+    }, [user]);
+
+    const renderHistoryItem = (item: HistoryItem) => {
+        switch(item.type) {
+            case 'mood':
+                return (
+                    <>
+                        <p className="font-semibold">Mood: <span className="font-normal">{item.data.output.mood}</span></p>
+                        <p className="font-semibold">Insights: <span className="font-normal">{item.data.output.insights}</span></p>
+                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md mt-2 object-cover aspect-square" />
+                    </>
+                );
+            case 'photo-analysis':
+                return (
+                     <>
+                        <div className="space-y-2">
+                           <div>
+                                <h4 className="font-semibold mb-1 flex items-center gap-2"><Stethoscope className="w-4 h-4"/>Possible Health Issues</h4>
+                                <ul className="list-disc list-inside text-sm text-muted-foreground">
+                                    {item.data.output.possibleHealthIssues.map((issue: string, i: number) => <li key={i}>{issue}</li>)}
+                                </ul>
+                           </div>
+                            <div>
+                                <h4 className="font-semibold mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4"/>At-Home Care Suggestions</h4>
+                                <ul className="list-disc list-inside text-sm text-muted-foreground">
+                                    {item.data.output.atHomeCareSuggestions.map((sug: string, i: number) => <li key={i}>{sug}</li>)}
+                                </ul>
+                           </div>
+                        </div>
+                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md mt-2 object-cover aspect-square" />
+                    </>
+                );
+            case 'details-analysis':
+                return (
+                    <div className="space-y-2">
+                        <div>
+                            <h4 className="font-semibold mb-1">Nutrition Plan</h4>
+                            <p className="text-sm text-muted-foreground">{item.data.output.nutritionPlan}</p>
+                        </div>
+                         <div>
+                            <h4 className="font-semibold mb-1">Exercise Plan</h4>
+                            <p className="text-sm text-muted-foreground">{item.data.output.exercisePlan}</p>
+                        </div>
+                         <div>
+                            <h4 className="font-semibold mb-1">Routine Care Plan</h4>
+                            <p className="text-sm text-muted-foreground">{item.data.output.routineCarePlan}</p>
+                        </div>
+                    </div>
+                );
+            default:
+                return <p>Unknown history type</p>;
+        }
+    };
+
+
     return (
         <div className="space-y-8">
             <div>
@@ -13,20 +119,56 @@ export default function HistoryPage() {
                 </p>
             </div>
 
-             <Card className="shadow-lg">
-                <CardHeader>
-                    <CardTitle className="font-headline text-xl">Recent Scans</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg border-border">
-                        <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-secondary">
-                            <History className="w-8 h-8 text-muted-foreground" />
+            {loading ? (
+                <div className="space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="shadow-lg">
+                           <CardHeader>
+                                <Skeleton className="h-5 w-1/3" />
+                                <Skeleton className="h-4 w-1/4" />
+                           </CardHeader>
+                           <CardContent>
+                               <Skeleton className="h-10 w-full" />
+                           </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            ) : history.length > 0 ? (
+                <div className="space-y-4">
+                    {history.map(item => (
+                        <Card key={item.id} className="shadow-lg">
+                            <CardHeader>
+                                <div className="flex justify-between items-start">
+                                    <div>
+                                        <CardTitle className="font-headline text-xl flex items-center gap-2">
+                                            {getAnalysisIcon(item.type)}
+                                            {item.type.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                                        </CardTitle>
+                                        <CardDescription>{format(item.createdAt.toDate(), 'PPP p')}</CardDescription>
+                                    </div>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                {renderHistoryItem(item)}
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            ) : (
+                <Card className="shadow-lg">
+                    <CardContent>
+                         <div className="flex flex-col items-center justify-center h-48 text-center border-2 border-dashed rounded-lg border-border">
+                            <div className="flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-secondary">
+                                <History className="w-8 h-8 text-muted-foreground" />
+                            </div>
+                            <h3 className="text-lg font-semibold">No History Yet</h3>
+                            <p className="text-sm text-muted-foreground">Your past pet scans and analyses will appear here.</p>
                         </div>
-                        <h3 className="text-lg font-semibold">No History Yet</h3>
-                        <p className="text-sm text-muted-foreground">Your past pet scans and analyses will appear here.</p>
-                    </div>
-                </CardContent>
-            </Card>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     );
 }
+
+    

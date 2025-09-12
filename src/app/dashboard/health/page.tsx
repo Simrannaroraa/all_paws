@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -13,6 +14,10 @@ import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import Image from "next/image";
 import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+
 
 const fileToDataURI = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -52,6 +57,21 @@ export default function HealthPage() {
     const [photoLoading, setPhotoLoading] = useState(false);
     
     const { toast } = useToast();
+    const { user } = useAuth();
+
+    const saveToHistory = async (type: 'details-analysis' | 'photo-analysis', data: any) => {
+        if (!user) return;
+        try {
+            await addDoc(collection(db, 'history'), {
+                userId: user.uid,
+                type,
+                data,
+                createdAt: serverTimestamp(),
+            });
+        } catch (error) {
+            console.error("Error saving to history: ", error);
+        }
+    }
 
     const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -82,6 +102,7 @@ export default function HealthPage() {
         try {
             const response = await petCareAIRecommendations({ ...validation.data });
             setDetailsResult(response);
+            await saveToHistory('details-analysis', { input: validation.data, output: response });
         } catch (error) {
             console.error(error);
             toast({ variant: "destructive", title: "Details Analysis Failed", description: "The AI could not process your request. Please try again." });
@@ -103,6 +124,7 @@ export default function HealthPage() {
             const photoDataUri = await fileToDataURI(photoFile);
             const response = await petPhotoHealthAnalysis({ photoDataUri });
             setPhotoResult(response);
+            await saveToHistory('photo-analysis', { photo: photoPreview, output: response });
         } catch (error) {
             console.error(error);
             toast({ variant: "destructive", title: "Photo Analysis Failed", description: "The AI could not process your request. Please try again." });
@@ -265,3 +287,5 @@ export default function HealthPage() {
         </div>
     );
 }
+
+    
