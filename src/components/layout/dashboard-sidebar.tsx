@@ -24,6 +24,7 @@ import {
   User as UserIcon,
   History,
   CalendarCheck,
+  Bookmark,
 } from "lucide-react";
 
 const mainMenuItems = [
@@ -33,6 +34,7 @@ const mainMenuItems = [
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
   { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
+  { href: "/dashboard/saved-pets", label: "Saved Pets", icon: <Bookmark /> },
   { href: "/dashboard/history", label: "History", icon: <History /> },
 ];
 

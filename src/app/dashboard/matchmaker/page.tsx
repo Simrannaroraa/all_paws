@@ -9,12 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
-import { ArrowLeft, Check, Sparkles, Loader2, Search } from 'lucide-react';
+import { ArrowLeft, Check, Sparkles, Loader2, Search, Bookmark } from 'lucide-react';
 import Link from 'next/link';
 import { PetMatcherRecommendation, petMatcher, PetMatcherQuestion } from '@/ai/flows/pet-matcher-flow';
 import { useToast } from '@/hooks/use-toast';
 import { petMatcherQuestions } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
+import { useSavedPets } from '@/hooks/use-saved-pets';
 
 
 type Answer = { question: string; answer: string };
@@ -28,6 +29,7 @@ export default function MatchmakerPage() {
     const [ownerType, setOwnerType] = useState<'first-time' | 'owner' | null>(null);
     const [recommendations, setRecommendations] = useState<PetMatcherRecommendation[]>([]);
     const { toast } = useToast();
+    const { addSavedPet, savedPets } = useSavedPets();
 
     const handleOwnerTypeSelect = (type: 'first-time' | 'owner') => {
         setOwnerType(type);
@@ -64,6 +66,20 @@ export default function MatchmakerPage() {
         }
     };
 
+    const handleSavePet = (pet: PetMatcherRecommendation) => {
+        addSavedPet({
+            breedName: pet.breedName,
+            matchPercentage: pet.matchPercentage,
+            reasoning: pet.reasoning,
+            savedAt: new Date(),
+        });
+        toast({ title: "Pet Saved!", description: `${pet.breedName} has been added to your saved pets.`});
+    };
+
+    const isPetSaved = (breedName: string) => {
+        return savedPets.some(p => p.breedName === breedName);
+    }
+
 
     const handleBack = () => {
         if (currentQuestionIndex > 0) {
@@ -97,8 +113,8 @@ export default function MatchmakerPage() {
                 <CardContent className="p-6 min-h-[350px] flex flex-col justify-center">
                     {loading && step !== 'results' && (
                          <div className="flex flex-col items-center justify-center text-center">
-                            <Loader2 className="w-12 h-12 text-primary animate-spin mb-4" />
-                            <p className="text-muted-foreground">Loading questions...</p>
+                            <Sparkles className="w-12 h-12 text-primary animate-pulse mb-4" />
+                            <p className="text-muted-foreground">AI is analyzing...</p>
                         </div>
                     )}
 
@@ -155,7 +171,7 @@ export default function MatchmakerPage() {
                                 </Button>
                                 {currentQuestionIndex === questions.length - 1 && currentQuestion.type !== 'text' && (
                                     <Button onClick={handleAnalyze} disabled={loading}>
-                                        {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Analyzing...</> : <>Analyze My Match</>}
+                                        {loading ? <><Sparkles className="mr-2 h-4 w-4 animate-pulse"/>AI is analyzing...</> : <>Analyze My Match</>}
                                     </Button>
                                 )}
                             </div>
@@ -172,7 +188,7 @@ export default function MatchmakerPage() {
                             
                             <div className="grid md:grid-cols-3 gap-4 w-full pt-4">
                                 {recommendations.map((pet) => (
-                                    <Card key={pet.breedName} className="p-4 flex flex-col items-center shadow-md">
+                                    <Card key={pet.breedName} className="p-4 flex flex-col items-center shadow-md text-center">
                                         <CardTitle className="text-lg font-semibold">{pet.breedName}</CardTitle>
                                         <div className="w-full my-4">
                                             <div className="flex justify-between items-center mb-1">
@@ -181,12 +197,17 @@ export default function MatchmakerPage() {
                                             </div>
                                             <Progress value={pet.matchPercentage} />
                                         </div>
-                                        <Button asChild size="sm" className="w-full">
-                                            <a href={`https://www.google.com/search?q=${encodeURIComponent(pet.breedName)}`} target="_blank" rel="noopener noreferrer">
-                                                <Search className="mr-2 h-4 w-4" />
-                                                Learn More
-                                            </a>
-                                        </Button>
+                                        <div className="flex w-full gap-2">
+                                            <Button asChild size="sm" className="flex-1">
+                                                <a href={`https://www.google.com/search?q=${encodeURIComponent(pet.breedName)}`} target="_blank" rel="noopener noreferrer">
+                                                    <Search className="mr-2 h-4 w-4" />
+                                                    Learn
+                                                </a>
+                                            </Button>
+                                             <Button size="icon" variant={isPetSaved(pet.breedName) ? "secondary" : "outline"} onClick={() => handleSavePet(pet)} disabled={isPetSaved(pet.breedName)}>
+                                                <Bookmark className="h-4 w-4" />
+                                            </Button>
+                                        </div>
                                     </Card>
                                 ))}
                             </div>

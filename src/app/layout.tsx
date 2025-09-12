@@ -11,6 +11,7 @@ import {ChatWidget} from '@/components/chat-widget';
 import { usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { ReminderProvider } from '@/contexts/reminder-context';
+import { SavedPetsProvider } from '@/contexts/saved-pets-context';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -42,19 +43,21 @@ export default function RootLayout({
       <body className={cn('font-body antialiased', poppins.variable)}>
         <AuthProvider>
           <ReminderProvider>
-            {!isDashboardRoute && <Header />}
-            <main className="min-h-screen">
-                {isDashboardRoute ? (
-                    children
-                ) : (
-                    <div className="container mx-auto px-4 md:px-6 py-12">
-                        {children}
-                    </div>
-                )}
-            </main>
-            {!isDashboardRoute && <Footer />}
-            <Toaster />
-            <ChatWidget />
+            <SavedPetsProvider>
+              {!isDashboardRoute && <Header />}
+              <main className="min-h-screen">
+                  {isDashboardRoute ? (
+                      children
+                  ) : (
+                      <div className="container mx-auto px-4 md:px-6 py-12">
+                          {children}
+                      </div>
+                  )}
+              </main>
+              {!isDashboardRoute && <Footer />}
+              <Toaster />
+              <ChatWidget />
+            </SavedPetsProvider>
           </ReminderProvider>
         </AuthProvider>
       </body>
