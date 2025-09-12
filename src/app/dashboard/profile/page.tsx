@@ -7,32 +7,35 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
 import { PawPrint, Edit, Upload } from "lucide-react";
-import React, { useState } from "react";
-import Link from "next/link";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { db, storage } from "@/lib/firebase";
+import { doc, getDoc, collection, addDoc, query, where, onSnapshot } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useToast } from "@/hooks/use-toast";
+
 
 interface Pet {
+    id: string;
     name: string;
     type: 'Dog' | 'Cat';
     age: number;
-    image: string | null;
+    imageUrl: string | null;
 }
 
 export default function ProfilePage() {
     const { user, signOut } = useAuth();
-    // In a real app, user details like gender and age would come from your user object
-    const [userDetails, setUserDetails] = useState({
-        gender: "Prefer not to say",
-        age: 30
-    });
+    const { toast } = useToast();
+    
+    // User details from Firestore
+    const [userDetails, setUserDetails] = useState({ gender: "Prefer not to say", age: 30, avatarUrl: '' });
+    
     const [isAddPetOpen, setIsAddPetOpen] = useState(false);
     const [myPets, setMyPets] = useState<Pet[]>([]);
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-    const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
     
     // Add pet states
     const [newPetName, setNewPetName] = useState('');
@@ -40,12 +43,36 @@ export default function ProfilePage() {
     const [newPetAge, setNewPetAge] = useState('');
     const [newPetImage, setNewPetImage] = useState<File | null>(null);
     const [newPetImagePreview, setNewPetImagePreview] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
 
+     useEffect(() => {
+        if (user) {
+            const fetchUserDetails = async () => {
+                const userDocRef = doc(db, 'users', user.uid);
+                const userDoc = await getDoc(userDocRef);
+                if (userDoc.exists()) {
+                    setUserDetails(userDoc.data() as any);
+                }
+            };
+            fetchUserDetails();
+
+            const q = query(collection(db, "pets"), where("ownerId", "==", user.uid));
+            const unsubscribe = onSnapshot(q, (querySnapshot) => {
+                const petsData: Pet[] = [];
+                querySnapshot.forEach((doc) => {
+                    petsData.push({ id: doc.id, ...doc.data() } as Pet);
+                });
+                setMyPets(petsData);
+            });
+            return () => unsubscribe();
+        }
+    }, [user]);
 
     const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
             setAvatarPreview(URL.createObjectURL(selectedFile));
+            // Here you would typically upload the file and update the user's profile
         }
     };
 
@@ -57,26 +84,43 @@ export default function ProfilePage() {
         }
     };
     
-    const handleAddPet = (e: React.FormEvent) => {
+    const handleAddPet = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newPetName || !newPetAge) return;
+        if (!newPetName || !newPetAge || !user) return;
 
-        const newPet: Pet = {
-            name: newPetName,
-            type: newPetType,
-            age: parseInt(newPetAge, 10),
-            image: newPetImagePreview,
-        };
+        setIsUploading(true);
 
-        setMyPets(prev => [...prev, newPet]);
-        
-        // Reset form
-        setNewPetName('');
-        setNewPetType('Dog');
-        setNewPetAge('');
-        setNewPetImage(null);
-        setNewPetImagePreview(null);
-        setIsAddPetOpen(false);
+         try {
+            let imageUrl: string | null = null;
+            if (newPetImage) {
+                const storageRef = ref(storage, `pets/${user.uid}/${newPetImage.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(storageRef, newPetImage);
+                imageUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "pets"), {
+                ownerId: user.uid,
+                name: newPetName,
+                type: newPetType,
+                age: parseInt(newPetAge, 10),
+                imageUrl: imageUrl,
+            });
+
+            // Reset form
+            setNewPetName('');
+            setNewPetType('Dog');
+            setNewPetAge('');
+            setNewPetImage(null);
+            setNewPetImagePreview(null);
+            setIsAddPetOpen(false);
+            toast({ title: "Success", description: "Your pet has been added." });
+
+        } catch (error) {
+            console.error("Error adding pet: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet.' });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
 
@@ -99,7 +143,7 @@ export default function ProfilePage() {
                                 {avatarPreview ? (
                                     <AvatarImage src={avatarPreview} alt={user?.name} />
                                 ) : (
-                                    avatarImage && <AvatarImage src={avatarImage.imageUrl} alt={user?.name} />
+                                    userDetails.avatarUrl && <AvatarImage src={userDetails.avatarUrl} alt={user?.name} />
                                 )}
                                 <AvatarFallback className="text-3xl">{user?.name.charAt(0)}</AvatarFallback>
                             </Avatar>
@@ -118,7 +162,7 @@ export default function ProfilePage() {
                             </div>
                             <div>
                                 <Label htmlFor="email">Email</Label>
-                                <Input id="email" type="email" defaultValue={user?.email} disabled />
+                                <Input id="email" type="email" defaultValue={user?.email || ''} disabled />
                             </div>
                             <div>
                                 <Label htmlFor="age">Age</Label>
@@ -159,7 +203,7 @@ export default function ProfilePage() {
                         myPets.map((pet, index) => (
                            <div key={index} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
                                 <Image 
-                                    src={pet.image || `https://picsum.photos/seed/pet${index}/80/80`}
+                                    src={pet.imageUrl || `https://picsum.photos/seed/pet${index}/80/80`}
                                     alt={pet.name}
                                     width={80}
                                     height={80}
@@ -217,7 +261,7 @@ export default function ProfilePage() {
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button type="submit">Save Pet</Button>
+                            <Button type="submit" disabled={isUploading}>{isUploading ? 'Saving...' : 'Save Pet'}</Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

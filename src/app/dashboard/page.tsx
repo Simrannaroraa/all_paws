@@ -6,13 +6,16 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
 import { ArrowRight, Camera, PawPrint, Edit, HeartPulse, Upload } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Image from "next/image";
-import { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { db, storage } from "@/lib/firebase";
+import { collection, addDoc, query, where, onSnapshot } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { useToast } from "@/hooks/use-toast";
 
 const quickActions = [
     {
@@ -30,14 +33,16 @@ const quickActions = [
 ]
 
 interface Pet {
+    id: string;
     name: string;
     type: 'Dog' | 'Cat';
     age: number;
-    image: string | null;
+    imageUrl: string | null;
 }
 
 export default function DashboardPage() {
     const { user } = useAuth();
+    const { toast } = useToast();
     const [myPets, setMyPets] = useState<Pet[]>([]); 
     const [isAddPetOpen, setIsAddPetOpen] = useState(false);
     
@@ -46,7 +51,21 @@ export default function DashboardPage() {
     const [newPetAge, setNewPetAge] = useState('');
     const [newPetImage, setNewPetImage] = useState<File | null>(null);
     const [newPetImagePreview, setNewPetImagePreview] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
 
+    useEffect(() => {
+        if (user) {
+            const q = query(collection(db, "pets"), where("ownerId", "==", user.uid));
+            const unsubscribe = onSnapshot(q, (querySnapshot) => {
+                const petsData: Pet[] = [];
+                querySnapshot.forEach((doc) => {
+                    petsData.push({ id: doc.id, ...doc.data() } as Pet);
+                });
+                setMyPets(petsData);
+            });
+            return () => unsubscribe();
+        }
+    }, [user]);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -56,26 +75,43 @@ export default function DashboardPage() {
         }
     };
     
-    const handleAddPet = (e: React.FormEvent) => {
+    const handleAddPet = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newPetName || !newPetAge) return;
-
-        const newPet: Pet = {
-            name: newPetName,
-            type: newPetType,
-            age: parseInt(newPetAge, 10),
-            image: newPetImagePreview,
-        };
-
-        setMyPets(prev => [...prev, newPet]);
+        if (!newPetName || !newPetAge || !user) return;
         
-        // Reset form
-        setNewPetName('');
-        setNewPetType('Dog');
-        setNewPetAge('');
-        setNewPetImage(null);
-        setNewPetImagePreview(null);
-        setIsAddPetOpen(false);
+        setIsUploading(true);
+
+        try {
+            let imageUrl: string | null = null;
+            if (newPetImage) {
+                const storageRef = ref(storage, `pets/${user.uid}/${newPetImage.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(storageRef, newPetImage);
+                imageUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "pets"), {
+                ownerId: user.uid,
+                name: newPetName,
+                type: newPetType,
+                age: parseInt(newPetAge, 10),
+                imageUrl: imageUrl,
+            });
+
+             // Reset form
+            setNewPetName('');
+            setNewPetType('Dog');
+            setNewPetAge('');
+            setNewPetImage(null);
+            setNewPetImagePreview(null);
+            setIsAddPetOpen(false);
+            toast({ title: "Success", description: "Your pet has been added." });
+
+        } catch (error) {
+            console.error("Error adding pet: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet.' });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     return (
@@ -161,7 +197,7 @@ export default function DashboardPage() {
                                 </div>
                             </div>
                             <DialogFooter>
-                                <Button type="submit">Save Pet</Button>
+                                <Button type="submit" disabled={isUploading}>{isUploading ? 'Saving...' : 'Save Pet'}</Button>
                             </DialogFooter>
                         </form>
                     </DialogContent>
@@ -191,7 +227,7 @@ export default function DashboardPage() {
                         myPets.map((pet, index) => (
                             <div key={index} className="flex items-center gap-4 p-4 border rounded-lg shadow-sm">
                                 <Image 
-                                    src={pet.image || `https://picsum.photos/seed/pet${index}/80/80`}
+                                    src={pet.imageUrl || `https://picsum.photos/seed/pet${index}/80/80`}
                                     alt={pet.name}
                                     width={80}
                                     height={80}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -14,8 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from '@/hooks/use-auth';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -29,8 +30,8 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 export default function LoginPage() {
-  const { signIn } = useAuth();
-  const router = useRouter();
+  const { signIn, signUp, signInWithGoogle } = useAuth();
+  const { toast } = useToast();
 
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -38,25 +39,26 @@ export default function LoginPage() {
   const [signupName, setSignupName] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
-  const [signupPetName, setSignupPetName] = useState('');
 
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd validate credentials against a backend
-    signIn({ name: 'Demo User', email: loginEmail });
+    signIn(loginEmail, loginPassword).catch(error => {
+      toast({ variant: 'destructive', title: 'Login Failed', description: error.message });
+    });
   };
   
   const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd register the user
-    signIn({ name: signupName, email: signupEmail }, true); // Pass true for new user
+    signUp(signupName, signupEmail, signupPassword).catch(error => {
+      toast({ variant: 'destructive', title: 'Sign Up Failed', description: error.message });
+    });
   };
   
   const handleGoogleSignIn = () => {
-    // For demo, we'll treat Google sign-in as a new user to show the onboarding.
-    // In a real app, you'd check if the user exists in your database.
-    signIn({name: "Google User", email: "google@example.com"}, true);
+    signInWithGoogle().catch(error => {
+        toast({ variant: 'destructive', title: 'Google Sign In Failed', description: error.message });
+    });
   }
 
   return (
