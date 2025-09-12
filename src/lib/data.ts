@@ -65,18 +65,23 @@ export const vets = [
   },
 ];
 
+const firstTimeOwnerQuestions = [
+  { question: "What's your living situation?", type: 'multiple-choice', options: ["Apartment", "House with a yard", "Farm or large property"] },
+  { question: "How active are you?", type: 'multiple-choice', options: ["Couch potato", "Occasional walks", "Active daily"] },
+  { question: "How much time can you dedicate to a pet daily?", type: 'multiple-choice', options: ["Under 1 hour", "1-2 hours", "More than 2 hours"] },
+];
+
 export const petMatcherQuestions = {
   'first-time': [
-    { question: "Do you want a cat or a dog?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
-    { question: "What's your living situation?", type: 'multiple-choice', options: ["Apartment", "House with a yard", "Farm or large property"] },
-    { question: "How active are you?", type: 'multiple-choice', options: ["Couch potato", "Occasional walks", "Active daily"] },
-    { question: "How much time can you dedicate to a pet daily?", type: 'multiple-choice', options: ["Under 1 hour", "1-2 hours", "More than 2 hours"] },
+    { question: "Are you looking for a cat or a dog?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
+    ...firstTimeOwnerQuestions
   ],
   'owner': [
-    { question: "What kind of pet do you have?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
+    { question: "What kind of pet do you currently have?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
     { question: "What's your current pet's temperament?", type: 'text' },
     { question: "What's your current pet's energy level?", type: 'multiple-choice', options: ['Low', 'Medium', 'High'] },
-    { question: "Are you looking for a new cat or dog?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
     { question: "Does your current pet have any allergies or health issues? (optional)", type: 'text' },
+    { question: "Are you looking for a new cat or a new dog?", type: 'multiple-choice', options: ['Cat', 'Dog'] },
+    ...firstTimeOwnerQuestions
   ]
 };
