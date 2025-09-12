@@ -45,34 +45,6 @@ export async function petMatcher(input: PetMatcherInput): Promise<PetMatcherOutp
   return petMatcherFlow(input);
 }
 
-
-const generateQuestionsPrompt = ai.definePrompt({
-    name: 'petMatcherQuestionPrompt',
-    input: { schema: PetMatcherInputSchema },
-    output: { schema: z.object({ questions: z.array(PetMatcherQuestionSchema) }) },
-    prompt: `You are an expert pet matchmaker AI. Your goal is to generate a short quiz to help a user find the perfect pet.
-
-The user is a '{{ownerType}}'.
-
-{{#if (eq ownerType 'first-time')}}
-Generate 4-5 lifestyle questions to understand their living situation, activity level, and what they are looking for in a pet. Always include the question "Do you want a cat or a dog?".
-Make the questions multiple-choice where appropriate.
-{{/if}}
-
-{{#if (eq ownerType 'owner')}}
-Generate 4-5 questions to understand their current pet and what they are looking for in a new companion.
-Start by asking if they have a 'Cat' or a 'Dog'.
-Then, ask about their current pet's temperament and energy level.
-Ask if the current pet has any allergies or health issues, but make it clear this is optional.
-Always include the question "Do you want a cat or a dog?".
-Make the questions multiple-choice where appropriate.
-{{/if}}
-
-Generate the questions.
-`
-});
-
-
 const generateRecommendationsPrompt = ai.definePrompt({
     name: 'petMatcherRecommendationPrompt',
     input: { schema: PetMatcherInputSchema },
@@ -99,14 +71,12 @@ const petMatcherFlow = ai.defineFlow(
     outputSchema: PetMatcherOutputSchema,
   },
   async (input) => {
-    if (input.stage === 'get-questions') {
-        const { output } = await generateQuestionsPrompt(input);
-        return output || { questions: [] };
-    } else if (input.stage === 'get-recommendations') {
+    if (input.stage === 'get-recommendations') {
         const { output } = await generateRecommendationsPrompt(input);
         return output || { recommendations: [] };
     }
     
+    // get-questions is no longer handled by AI
     return {};
   }
 );

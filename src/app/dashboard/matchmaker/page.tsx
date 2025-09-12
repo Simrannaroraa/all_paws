@@ -14,6 +14,7 @@ import { ArrowLeft, Check, Sparkles, Loader2, Search } from 'lucide-react';
 import Link from 'next/link';
 import { PetMatcherRecommendation, petMatcher, PetMatcherQuestion } from '@/ai/flows/pet-matcher-flow';
 import { useToast } from '@/hooks/use-toast';
+import { petMatcherQuestions } from '@/lib/data';
 
 
 type Answer = { question: string; answer: string };
@@ -28,21 +29,10 @@ export default function MatchmakerPage() {
     const [recommendations, setRecommendations] = useState<PetMatcherRecommendation[]>([]);
     const { toast } = useToast();
 
-    const handleOwnerTypeSelect = async (type: 'first-time' | 'owner') => {
+    const handleOwnerTypeSelect = (type: 'first-time' | 'owner') => {
         setOwnerType(type);
-        setLoading(true);
+        setQuestions(petMatcherQuestions[type]);
         setStep('quiz');
-        try {
-            const response = await petMatcher({ ownerType: type, stage: 'get-questions' });
-            if (response.questions) {
-                setQuestions(response.questions);
-            }
-        } catch (error) {
-            toast({ variant: "destructive", title: "Error", description: "Could not load quiz questions." });
-            setStep('initial');
-        } finally {
-            setLoading(false);
-        }
     };
     
     const handleAnswer = (answer: string) => {
@@ -149,16 +139,27 @@ export default function MatchmakerPage() {
                                 </RadioGroup>
                             )}
                              {currentQuestion.type === 'text' && (
-                                 <Textarea 
-                                    placeholder="Your answer..."
-                                    onBlur={(e) => handleAnswer(e.target.value)}
-                                />
+                                 <form
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const input = e.currentTarget.elements.namedItem('text-answer') as HTMLTextAreaElement;
+                                        handleAnswer(input.value);
+                                    }}
+                                >
+                                    <Textarea 
+                                        name="text-answer"
+                                        placeholder="Your answer..."
+                                    />
+                                     <div className="flex justify-end pt-4">
+                                        <Button type="submit">Next</Button>
+                                    </div>
+                                 </form>
                             )}
                              <div className="flex justify-between items-center pt-4">
                                 <Button variant="ghost" onClick={handleBack}>
                                     <ArrowLeft className="mr-2 h-4 w-4" /> Back
                                 </Button>
-                                {currentQuestionIndex === questions.length - 1 && (
+                                {currentQuestionIndex === questions.length - 1 && currentQuestion.type !== 'text' && (
                                     <Button onClick={handleAnalyze} disabled={loading}>
                                         {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Analyzing...</> : <>Analyze My Match</>}
                                     </Button>
