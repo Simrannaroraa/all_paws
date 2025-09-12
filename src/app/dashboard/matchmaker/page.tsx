@@ -87,7 +87,7 @@ export default function MatchmakerPage() {
     const currentQuestion = questions[currentQuestionIndex];
 
     return (
-        <div className="max-w-2xl mx-auto w-full">
+        <div className="max-w-2xl ml-auto w-full">
             <div className="text-center mb-8">
                 <h1 className="text-3xl font-bold tracking-tight font-headline bg-clip-text text-transparent bg-gradient-to-br from-primary to-green-300">Pet Matchmaker</h1>
                 <p className="text-muted-foreground">Take this quiz to find your perfect furry friend.</p>
