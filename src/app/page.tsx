@@ -3,7 +3,7 @@
 
 import {Button} from '@/components/ui/button';
 import {Card, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
-import {PawPrint, Stethoscope, Users, MessageSquare, MapPin, ArrowRight} from 'lucide-react';
+import {PawPrint, Stethoscope, Users, MessageSquare, MapPin, ArrowRight, CalendarCheck} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -35,6 +35,11 @@ const features = [
     title: 'Vet Finder',
     href: '/features#vet-finder',
   },
+  {
+    icon: <CalendarCheck className="h-8 w-8 text-primary" />,
+    title: 'Reminders',
+    href: '/features#reminders',
+  }
 ];
 
 export default function Home() {

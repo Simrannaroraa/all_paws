@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -95,6 +96,12 @@
       "description": "A veterinarian checking a puppy",
       "imageUrl": "https://picsum.photos/seed/petcare3/400/300",
       "imageHint": "vet puppy"
+    },
+    {
+      "id": "reminders-1",
+      "description": "A person marking a date on a calendar with their pet nearby",
+      "imageUrl": "https://picsum.photos/seed/reminders1/600/400",
+      "imageHint": "calendar pet"
     }
   ]
 }

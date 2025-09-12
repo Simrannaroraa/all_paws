@@ -1,5 +1,6 @@
+
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Bot, MapPin, MessageSquare, PawPrint, Puzzle, Stethoscope } from 'lucide-react';
+import { Bot, MapPin, MessageSquare, PawPrint, Puzzle, Stethoscope, CalendarCheck } from 'lucide-react';
 import Image from 'next/image';
 
 const features = [
@@ -37,6 +38,13 @@ const features = [
     title: 'Vet Finder',
     description: "Quickly locate trusted veterinary services in your area. Our Vet Finder tool provides a map and list of clinics, complete with contact information and ratings from other pet owners. In an emergency or for a routine check-up, it makes finding professional care for your beloved dog or cat simple and stress-free. Your pet’s health is our priority.",
     imageId: 'vet-map-1'
+  },
+  {
+    id: 'reminders',
+    icon: <CalendarCheck className="h-8 w-8 text-primary" />,
+    title: 'Reminders',
+    description: "Never miss a vet appointment, vaccination, or play date again. Our intuitive calendar lets you set and manage reminders for all your pet's important events. Get timely notifications to stay organized and ensure your furry friend receives the best care right on schedule. It's the perfect tool for busy pet parents to manage their responsibilities effortlessly.",
+    imageId: 'reminders-1'
   },
 ];
 
