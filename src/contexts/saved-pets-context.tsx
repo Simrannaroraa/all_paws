@@ -34,16 +34,21 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
 
     const q = query(collection(db, 'savedPets'), where('userId', '==', user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-        const userSavedPets = snapshot.docs.map(doc => {
+        const userSavedPets = snapshot.docs
+          .map(doc => {
             const data = doc.data();
             // Ensure savedAt exists and is a Timestamp before converting
-            const savedAtDate = data.savedAt instanceof Timestamp ? data.savedAt.toDate() : new Date();
-            return {
-                id: doc.id,
-                ...data,
-                savedAt: savedAtDate,
-            } as SavedPet;
-        });
+            if (data.savedAt instanceof Timestamp) {
+                return {
+                    id: doc.id,
+                    ...data,
+                    savedAt: data.savedAt.toDate(),
+                } as SavedPet;
+            }
+            return null; // Return null for items that don't have a valid timestamp yet
+        })
+        .filter((pet): pet is SavedPet => pet !== null); // Filter out the null items
+
         setSavedPets(userSavedPets);
     }, (error) => {
         console.error("Error fetching saved pets:", error);
