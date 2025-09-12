@@ -39,12 +39,10 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
             return {
                 id: doc.id,
                 ...data,
-                // Ensure savedAt exists before calling toDate()
                 savedAt: data.savedAt ? (data.savedAt as Timestamp).toDate() : new Date(),
             } as SavedPet;
         });
-        // Sort on the client side
-        setSavedPets(userSavedPets.sort((a, b) => b.savedAt.getTime() - a.savedAt.getTime()));
+        setSavedPets(userSavedPets);
     });
 
     return () => unsubscribe();
@@ -60,12 +58,6 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
     };
     
     await addDoc(collection(db, 'savedPets'), petToSave);
-    await addDoc(collection(db, 'history'), {
-      userId: user.uid,
-      type: 'saved-pet',
-      data: pet,
-      createdAt: now,
-    });
   };
 
   const removeSavedPet = async (breedName: string) => {
@@ -79,5 +71,3 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
 
   return <SavedPetsContext.Provider value={value}>{children}</SavedPetsContext.Provider>;
 };
-
-    
