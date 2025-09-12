@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { petMoodTranslator, PetMoodTranslatorOutput } from '@/ai/flows/pet-mood-translator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Loader2, Upload, Sparkles, AlertCircle, Video, Camera, FlipHorizontal } from 'lucide-react';
+import { Loader2, Upload, Sparkles, AlertCircle, Video, Camera, XCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 import Image from 'next/image';
@@ -233,7 +233,7 @@ export default function TranslatorPage() {
              {isCameraOpen ? (
                 <div className="flex gap-2">
                     <Button onClick={takePicture} className="w-full" disabled={hasCameraPermission === false}><Camera className="mr-2 h-4 w-4"/>Take Picture</Button>
-                    <Button onClick={closeCamera} variant="outline" className="w-full"><FlipHorizontal className="mr-2 h-4 w-4"/>Close Camera</Button>
+                    <Button onClick={closeCamera} variant="outline" className="w-full"><XCircle className="mr-2 h-4 w-4"/>Close Camera</Button>
                 </div>
              ) : (
                 <Button onClick={openCamera} variant="outline" className="w-full"><Video className="mr-2 h-4 w-4"/>Use Webcam</Button>
@@ -302,3 +302,5 @@ export default function TranslatorPage() {
     </div>
   );
 }
+
+    
