@@ -164,7 +164,6 @@ export default function TranslatorPage() {
         userId: user.uid,
         type: 'mood',
         data: {
-          photo: preview,
           output: response
         },
         createdAt: serverTimestamp(),
@@ -211,7 +210,7 @@ export default function TranslatorPage() {
                     onDragLeave={handleDrag} 
                     onDrop={handleDrop}
                     className={cn(
-                        "flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border transition-colors",
+                        "flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border transition-colors min-h-[200px]",
                         isDragging && "border-primary bg-primary/10"
                     )}
                  >
