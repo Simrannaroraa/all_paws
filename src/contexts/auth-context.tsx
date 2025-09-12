@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = (email: string, pass: string) => {
     return signInWithEmailAndPassword(auth, email, pass).then(() => {
-        router.push('/');
+        router.push('/dashboard');
     });
   };
 

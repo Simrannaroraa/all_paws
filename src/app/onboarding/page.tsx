@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -59,11 +60,11 @@ export default function OnboardingPage() {
             petType, petName, petAge, petImage,
             userName, userGender, userAge
         });
-        router.push('/');
+        router.push('/dashboard');
     };
 
     const handleSkip = () => {
-        router.push('/');
+        router.push('/dashboard');
     };
     
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
