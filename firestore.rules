@@ -1,47 +1,35 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
-      return request.auth != null;
-    }
 
-    // Helper function to check if the user is the owner of the document
+    // Helper function to check ownership
     function isOwner(userId) {
       return request.auth.uid == userId;
     }
 
-    // Users can only manage their own profile data
+    // Users can read and update their own profile.
     match /users/{userId} {
-      allow read, update: if isAuthenticated() && isOwner(userId);
-      allow create: if isAuthenticated();
+      allow read, update: if isOwner(userId);
     }
 
-    // Users can manage their own pets
+    // Users can manage their own pets.
     match /pets/{petId} {
-      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.ownerId);
+      allow read, create, update, delete: if isOwner(request.resource.data.ownerId);
     }
 
-    // Users can only manage their own history items
-    match /history/{historyId} {
-      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
+    // Users can manage their own reminders.
+    match /reminders/{reminderId} {
+      allow read, create, update, delete: if isOwner(request.resource.data.userId);
     }
     
-    // Users can only manage their own saved pets
+    // Users can manage their own saved pets.
     match /savedPets/{savedPetId} {
-      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
+      allow read, create, update, delete: if isOwner(request.resource.data.userId);
     }
 
-    // Users can only manage their own reminders
-    match /reminders/{reminderId} {
-      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
-    }
-
-    // Allow read access for everyone on community posts, but only owners can write/delete
-    match /community/{postId} {
-      allow read, create: if isAuthenticated();
-      allow update, delete: if isAuthenticated() && isOwner(resource.data.author.uid);
+    // Users can create and read their own history.
+    match /history/{historyId} {
+      allow read, create: if isOwner(request.resource.data.userId);
     }
   }
 }
