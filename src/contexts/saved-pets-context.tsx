@@ -60,10 +60,19 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
   const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'savedAt'>) => {
     if (!user) return;
     
+    // Save to savedPets collection
     await addDoc(collection(db, 'savedPets'), {
         ...pet,
         userId: user.uid,
         savedAt: serverTimestamp(),
+    });
+
+    // Save to history collection
+    await addDoc(collection(db, 'history'), {
+        userId: user.uid,
+        type: 'saved-pet',
+        data: pet,
+        createdAt: serverTimestamp()
     });
   };
 
