@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI-powered pet matchmaker.
@@ -36,6 +37,50 @@ export type PetMatcherInput = z.infer<typeof PetMatcherInputSchema>;
 
 const PetMatcherOutputSchema = z.object({
   questions: z.array(PetMatcherQuestionSchema).optional().describe("A list of questions to ask the user."),
-  recommendations: z.array(I found this file in my directory, but it is not listed in the files you provided:
-- src/ai/flows/pet-matcher-flow.ts
-Please update the file from the project.
+  recommendations: z.array(PetMatcherRecommendationSchema).optional().describe("A list of up to 3 pet breed recommendations based on the user's answers.")
+});
+export type PetMatcherOutput = z.infer<typeof PetMatcherOutputSchema>;
+
+
+export async function petMatcher(input: PetMatcherInput): Promise<PetMatcherOutput> {
+  return petMatcherFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'petMatcherPrompt',
+  input: { schema: PetMatcherInputSchema },
+  output: { schema: PetMatcherOutputSchema },
+  prompt: `You are an AI Pet Matchmaker for an app called "All Paws".
+Your goal is to suggest 3 pet breeds that would be a good match for the user based on their quiz answers.
+
+User Type: {{{ownerType}}}
+
+Answers:
+{{#each answers}}
+- Question: "{{question}}"
+- Answer: "{{answer}}"
+{{/each}}
+
+Analyze the user's answers to understand their lifestyle, activity level, living situation, and preferences.
+Based on this information, provide 3 breed recommendations. For each recommendation, include the breed name, a match percentage, and a short, insightful reasoning for why it's a good fit.
+Consider the desired behavioral traits if the user has provided them.`
+});
+
+
+const petMatcherFlow = ai.defineFlow(
+  {
+    name: 'petMatcherFlow',
+    inputSchema: PetMatcherInputSchema,
+    outputSchema: PetMatcherOutputSchema,
+  },
+  async (input) => {
+    if (input.stage === 'get-questions') {
+      // In a real app, you might generate these questions dynamically.
+      // For now, we'll return a static list based on owner type.
+      return { questions: [] }; 
+    }
+    
+    const { output } = await prompt(input);
+    return output!;
+  }
+);
