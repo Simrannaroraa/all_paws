@@ -10,8 +10,7 @@ import {
     signOut as firebaseSignOut,
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup
+    sendPasswordResetEmail,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 
@@ -26,8 +25,8 @@ interface AuthContextType {
   loading: boolean;
   signIn: (email: string, pass: string) => Promise<any>;
   signUp: (name: string, email: string, pass: string) => Promise<any>;
-  signInWithGoogle: () => Promise<any>;
   signOut: () => void;
+  sendPasswordReset: (email: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -49,8 +48,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 email: firebaseUser.email,
             });
         } else {
-            // Handle case where user exists in Auth but not Firestore
-            // This might happen with Google Sign-in for the first time
+            // This case should ideally not happen with email/password sign up
+            // but is a safeguard.
             const name = firebaseUser.displayName || 'New User';
              await setDoc(userDocRef, { name: name, email: firebaseUser.email });
              setUser({
@@ -85,23 +84,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         router.push('/onboarding');
       });
   };
-  
-  const signInWithGoogle = () => {
-    const provider = new GoogleAuthProvider();
-    return signInWithPopup(auth, provider).then(async (result) => {
-        const firebaseUser = result.user;
-        const userDocRef = doc(db, 'users', firebaseUser.uid);
-        const userDoc = await getDoc(userDocRef);
-        // If the user is new, redirect to onboarding
-        if (!userDoc.exists()) {
-             await setDoc(userDocRef, { name: firebaseUser.displayName, email: firebaseUser.email });
-             router.push('/onboarding');
-        } else {
-            router.push('/');
-        }
-    });
-  };
 
+  const sendPasswordReset = (email: string) => {
+    return sendPasswordResetEmail(auth, email);
+  };
 
   const signOut = () => {
     firebaseSignOut(auth).then(() => {
@@ -109,7 +95,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   };
 
-  const value = { user, loading, signIn, signOut, signUp, signInWithGoogle };
+  const value = { user, loading, signIn, signOut, signUp, sendPasswordReset };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
