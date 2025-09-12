@@ -62,6 +62,9 @@ export default function HistoryPage() {
                 });
                 setHistory(historyData);
                 setLoading(false);
+            }, (error) => {
+                console.error("Error fetching history: ", error);
+                setLoading(false);
             });
             return () => unsubscribe();
         } else {

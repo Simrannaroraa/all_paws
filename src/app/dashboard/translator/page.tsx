@@ -20,7 +20,7 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 const getMoodEmoji = (mood: string) => {
     const lowerMood = mood.toLowerCase();
     if (lowerMood.includes('happy')) return '😄';
-    if (lowerMood.includes('playful')) return ' playful 🎾';
+    if (lowerMood.includes('playful')) return '🎾';
     if (lowerMood.includes('sad')) return '😢';
     if (lowerMood.includes('anxious')) return '😟';
     if (lowerMood.includes('calm')) return '😌';

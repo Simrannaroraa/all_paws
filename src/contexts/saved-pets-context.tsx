@@ -4,7 +4,7 @@
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, deleteDoc, query, where, onSnapshot, doc, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, deleteDoc, query, where, onSnapshot, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
 
 export interface SavedPet {
     id?: string;
@@ -51,16 +51,18 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
 
   const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'savedAt'>) => {
     if (!user) return;
-    const now = new Date();
-    await addDoc(collection(db, 'savedPets'), {
+    const now = serverTimestamp();
+    const petToSave = {
         ...pet,
         userId: user.uid,
         savedAt: now,
-    });
-     await addDoc(collection(db, 'history'), {
+    };
+    
+    await addDoc(collection(db, 'savedPets'), petToSave);
+    await addDoc(collection(db, 'history'), {
       userId: user.uid,
       type: 'saved-pet',
-      data: { ...pet, savedAt: now },
+      data: pet,
       createdAt: now,
     });
   };
@@ -76,3 +78,5 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
 
   return <SavedPetsContext.Provider value={value}>{children}</SavedPetsContext.Provider>;
 };
+
+    
