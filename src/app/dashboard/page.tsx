@@ -5,11 +5,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { ArrowRight, Camera, PawPrint, Edit, HeartPulse, Upload } from "lucide-react";
+import { ArrowRight, Camera, PawPrint, Edit, HeartPulse, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
-import { db } from "@/lib/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { db, storage } from "@/lib/firebase";
+import { collection, query, where, onSnapshot, addDoc } from "firebase/firestore";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 const quickActions = [
     {
@@ -24,6 +30,12 @@ const quickActions = [
         href: "/dashboard/health",
         icon: <HeartPulse className="w-6 h-6 text-primary" />,
     },
+    {
+        title: "Find a Pet Match",
+        description: "Take our quiz to find the perfect companion.",
+        href: "/dashboard/matchmaker",
+        icon: <PawPrint className="w-6 h-6 text-primary" />,
+    }
 ]
 
 interface Pet {
@@ -36,7 +48,17 @@ interface Pet {
 
 export default function DashboardPage() {
     const { user } = useAuth();
+    const { toast } = useToast();
     const [myPets, setMyPets] = useState<Pet[]>([]); 
+    
+    // Add pet states
+    const [isAddPetOpen, setIsAddPetOpen] = useState(false);
+    const [newPetName, setNewPetName] = useState('');
+    const [newPetType, setNewPetType] = useState<'Dog' | 'Cat'>('Dog');
+    const [newPetAge, setNewPetAge] = useState('');
+    const [newPetImage, setNewPetImage] = useState<File | null>(null);
+    const [newPetImagePreview, setNewPetImagePreview] = useState<string | null>(null);
+    const [isUploadingPet, setIsUploadingPet] = useState(false);
 
     useEffect(() => {
         if (user) {
@@ -52,6 +74,53 @@ export default function DashboardPage() {
         }
     }, [user]);
 
+    const handlePetFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = e.target.files?.[0];
+        if (selectedFile) {
+            setNewPetImage(selectedFile);
+            setNewPetImagePreview(URL.createObjectURL(selectedFile));
+        }
+    };
+    
+    const handleAddPet = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!newPetName || !newPetAge || !user) return;
+
+        setIsUploadingPet(true);
+
+         try {
+            let imageUrl: string | null = null;
+            if (newPetImage) {
+                const storageRef = ref(storage, `pets/${user.uid}/${newPetImage.name}_${Date.now()}`);
+                const snapshot = await uploadBytes(storageRef, newPetImage);
+                imageUrl = await getDownloadURL(snapshot.ref);
+            }
+
+            await addDoc(collection(db, "pets"), {
+                ownerId: user.uid,
+                name: newPetName,
+                type: newPetType,
+                age: parseInt(newPetAge, 10),
+                imageUrl: imageUrl,
+            });
+
+            // Reset form
+            setNewPetName('');
+            setNewPetType('Dog');
+            setNewPetAge('');
+            setNewPetImage(null);
+            setNewPetImagePreview(null);
+            setIsAddPetOpen(false);
+            toast({ title: "Success", description: "Your pet has been added." });
+
+        } catch (error) {
+            console.error("Error adding pet: ", error);
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet.' });
+        } finally {
+            setIsUploadingPet(false);
+        }
+    };
+
 
     return (
         <div className="space-y-8">
@@ -64,7 +133,7 @@ export default function DashboardPage() {
                 </p>
             </div>
             
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-3">
                 {quickActions.map(action => (
                      <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow">
                         <CardHeader>
@@ -81,23 +150,12 @@ export default function DashboardPage() {
                         <CardContent>
                             <Button asChild variant="outline">
                                 <Link href={action.href}>
-                                    Go to {action.title.split(' ')[0]} <ArrowRight className="ml-2 w-4 h-4"/>
+                                    Take me there <ArrowRight className="ml-2 w-4 h-4"/>
                                 </Link>
                             </Button>
                         </CardContent>
                     </Card>
                 ))}
-                 <Card className="flex flex-col items-center justify-center gap-2 p-4 border-2 border-dashed text-center hover:border-primary transition-colors cursor-pointer" onClick={() => {
-                     // Navigate to profile page to use the single source of truth for adding pets
-                     window.location.href = '/dashboard/profile';
-                 }}>
-                    <PawPrint className="w-8 h-8 text-muted-foreground"/>
-                    <CardTitle className="font-headline text-xl">Add a New Pet</CardTitle>
-                    <CardDescription>Expand your furry family.</CardDescription>
-                    <Button asChild variant="secondary" className="mt-2">
-                       <Link href="/dashboard/profile">Add a Pet</Link>
-                    </Button>
-                </Card>
             </div>
 
              <Card className="shadow-lg">
@@ -107,6 +165,7 @@ export default function DashboardPage() {
                             <CardTitle className="font-headline text-xl">My Pets</CardTitle>
                             <CardDescription>Your furry family members.</CardDescription>
                         </div>
+                        <Button variant="outline" onClick={() => setIsAddPetOpen(true)}>Add Pet</Button>
                     </div>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
@@ -114,10 +173,7 @@ export default function DashboardPage() {
                         <div className="md:col-span-2 flex flex-col items-center justify-center gap-4 p-8 border-2 border-dashed rounded-lg text-center">
                             <PawPrint className="w-8 h-8 text-muted-foreground"/>
                             <h3 className="font-semibold">No pets yet!</h3>
-                            <p className="text-sm text-muted-foreground">Find a new companion to add to your family.</p>
-                            <Button asChild>
-                                <Link href="/dashboard/matchmaker">Find a Pet Match</Link>
-                            </Button>
+                            <p className="text-sm text-muted-foreground">Click "Add Pet" to introduce your furry friend.</p>
                         </div>
                     ) : (
                         myPets.map((pet, index) => (
@@ -133,7 +189,7 @@ export default function DashboardPage() {
                                     <h3 className="font-semibold text-lg">{pet.name}</h3>
                                     <p className="text-sm text-muted-foreground">{pet.type}, {pet.age} years old</p>
                                 </div>
-                                <Button variant="ghost" size="icon" className="ml-auto">
+                                <Button variant="ghost" size="icon" className="ml-auto" disabled>
                                     <Edit className="h-4 w-4"/>
                                 </Button>
                             </div>
@@ -141,6 +197,51 @@ export default function DashboardPage() {
                     )}
                 </CardContent>
             </Card>
+
+            <Dialog open={isAddPetOpen} onOpenChange={setIsAddPetOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Add a New Pet</DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleAddPet} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label>Pet Type</Label>
+                            <RadioGroup value={newPetType} onValueChange={(val) => setNewPetType(val as 'Dog' | 'Cat')} className="flex gap-4">
+                                    <Label htmlFor="dash-dog" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                    <RadioGroupItem value="Dog" id="dash-dog" className="sr-only" />
+                                    <span>Dog</span>
+                                </Label>
+                                <Label htmlFor="dash-cat" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                    <RadioGroupItem value="Cat" id="dash-cat" className="sr-only" />
+                                    <span>Cat</span>
+                                </Label>
+                            </RadioGroup>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="pet-name-dash">Pet's Name</Label>
+                            <Input id="pet-name-dash" value={newPetName} onChange={(e) => setNewPetName(e.target.value)} placeholder="e.g., Buddy" required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="pet-age-dash">Pet's Age (years)</Label>
+                            <Input id="pet-age-dash" type="number" value={newPetAge} onChange={(e) => setNewPetAge(e.target.value)} placeholder="e.g., 5" required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label>Upload a picture</Label>
+                            <div className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border">
+                                {newPetImagePreview ? (
+                                    <Image src={newPetImagePreview} alt="Pet preview" width={150} height={150} className="object-cover rounded-lg aspect-square" />
+                                ) : (
+                                    <Upload className="w-12 h-12 text-muted-foreground" />
+                                )}
+                                <Input id="picture-dash" type="file" accept="image/*" onChange={handlePetFileChange} className="mt-4" />
+                            </div>
+                        </div>
+                        <DialogFooter>
+                            <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? 'Saving...' : 'Save Pet'}</Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
 
         </div>
     );
