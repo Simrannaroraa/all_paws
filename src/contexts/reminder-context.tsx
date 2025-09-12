@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { parse, isEqual, format, startOfMinute } from 'date-fns';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, addDoc, updateDoc, deleteDoc, doc, Timestamp, serverTimestamp } from 'firebase/firestore';
 
 export interface Reminder {
     id: string;
@@ -50,6 +51,8 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
         } as Reminder;
       });
       setReminders(userReminders);
+    }, (error) => {
+        console.error("Error fetching reminders: ", error);
     });
 
     return () => unsubscribe();
@@ -60,6 +63,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
     await addDoc(collection(db, 'reminders'), {
       ...reminder,
       userId: user.uid,
+      date: Timestamp.fromDate(reminder.date)
     });
   };
 
@@ -78,6 +82,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   const checkReminders = useCallback(() => {
     if (!user) return;
     const now = startOfMinute(new Date());
+
     reminders.forEach(reminder => {
       if (reminder.completed) return;
       
@@ -86,7 +91,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
       if (isEqual(now, reminderDateTime)) {
         toast({
           title: `Reminder: ${reminder.title}`,
-          description: `It's time for: ${reminder.description || 'No description'}. Time: ${format(reminderDateTime, 'h:mm a')}`,
+          description: `It's time for: ${reminder.description || 'No description'}. Time: ${format(new Date(`1970-01-01T${reminder.time}`), 'h:mm a')}`,
           action: (
             <Button size="sm" onClick={() => toggleReminder(reminder.id)}>
               Mark Completed
@@ -99,10 +104,7 @@ export const ReminderProvider = ({ children }: { children: ReactNode }) => {
   }, [reminders, user, toast, toggleReminder]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      checkReminders();
-    }, 60000); // Check every minute
-
+    const interval = setInterval(checkReminders, 60000); // Check every minute
     return () => clearInterval(interval);
   }, [checkReminders]);
 

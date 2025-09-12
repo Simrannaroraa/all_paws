@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogT
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from '@/components/ui/textarea';
-import { format, isSameDay } from 'date-fns';
+import { format, isSameDay, parse } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { CalendarCheck, PlusCircle, Trash2, PawPrint } from 'lucide-react';
 import { useReminders } from '@/hooks/use-reminders';
@@ -50,11 +50,14 @@ export default function RemindersPage() {
     const hourOptions = generateTimeOptions('hour');
     const minuteOptions = generateTimeOptions('minute');
 
-    const selectedDateReminders = reminders.filter(r => date && isSameDay(r.date, date)).sort((a,b) => {
-        const timeA = parseInt(a.time.replace(':', ''), 10);
-        const timeB = parseInt(b.time.replace(':', ''), 10);
-        return timeA - timeB;
-    });
+    const selectedDateReminders = reminders
+        .filter(r => date && isSameDay(r.date, date))
+        .sort((a,b) => {
+            const timeA = parse(a.time, 'HH:mm', new Date());
+            const timeB = parse(b.time, 'HH:mm', new Date());
+            return timeA.getTime() - timeB.getTime();
+        });
+
 
     const handleAddReminder = async () => {
         if (!newTitle || !newHour || !newMinute || !date) return;
@@ -208,7 +211,7 @@ export default function RemindersPage() {
                                                     {reminder.title}
                                                 </label>
                                                 <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>
-                                                    {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
+                                                    {format(new Date(`1970-01-01T${reminder.time}`), 'h:mm a')}
                                                 </p>
                                                 {reminder.description && (
                                                     <p className={cn("text-sm text-muted-foreground", reminder.completed && "line-through")}>

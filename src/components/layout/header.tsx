@@ -101,9 +101,10 @@ export function Header() {
                     <DropdownMenuSeparator />
                     <ScrollArea className="h-64">
                        {pendingReminders.length > 0 ? (
-                          pendingReminders.map(reminder => (
+                          pendingReminders.sort((a, b) => a.date.getTime() - b.date.getTime()).map(reminder => (
                             <DropdownMenuItem key={reminder.id} onSelect={(e) => e.preventDefault()} className="flex items-start gap-3">
                                <Checkbox
+                                  id={`header-reminder-${reminder.id}`}
                                   checked={reminder.completed}
                                   onCheckedChange={() => toggleReminder(reminder.id)}
                                   className="mt-1"
@@ -111,7 +112,7 @@ export function Header() {
                                 <div className="grid gap-1">
                                   <p className="font-semibold">{reminder.title}</p>
                                   <p className="text-xs text-muted-foreground">
-                                    {format(reminder.date, 'MMM d')} at {format(new Date(`1970-01-01T${reminder.time}:00`), 'h:mm a')}
+                                    {format(reminder.date, 'MMM d')} at {format(new Date(`1970-01-01T${reminder.time}`), 'h:mm a')}
                                   </p>
                                 </div>
                             </DropdownMenuItem>
