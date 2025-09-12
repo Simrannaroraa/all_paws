@@ -6,9 +6,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle, Puzzle, PawPrint, Bookmark } from "lucide-react";
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
-import { collection, query, where, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
-import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 
@@ -17,7 +16,7 @@ interface HistoryItem {
     userId: string;
     type: 'mood' | 'photo-analysis' | 'details-analysis' | 'matchmaker-analysis' | 'saved-pet';
     data: any;
-    createdAt: Timestamp;
+    createdAt: Timestamp | null;
 }
 
 const getAnalysisIcon = (type: HistoryItem['type']) => {
@@ -59,12 +58,13 @@ export default function HistoryPage() {
                 querySnapshot.forEach((doc) => {
                     historyData.push({ id: doc.id, ...doc.data() } as HistoryItem);
                 });
-                // Sort data on the client-side
+                
                 historyData.sort((a, b) => {
                     const dateA = a.createdAt ? a.createdAt.toDate().getTime() : 0;
                     const dateB = b.createdAt ? b.createdAt.toDate().getTime() : 0;
                     return dateB - dateA;
                 });
+                
                 setHistory(historyData);
                 setLoading(false);
             }, (error) => {
@@ -81,32 +81,26 @@ export default function HistoryPage() {
         switch(item.type) {
             case 'mood':
                 return (
-                    <div className="flex gap-4">
-                        <div>
-                            <p className="font-semibold">Mood: <span className="font-normal">{item.data.output.mood}</span></p>
-                            <p className="font-semibold">Insights: <span className="font-normal">{item.data.output.insights}</span></p>
-                        </div>
-                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md ml-auto object-cover aspect-square" />
+                    <div>
+                        <p className="font-semibold">Mood: <span className="font-normal">{item.data.output.mood}</span></p>
+                        <p className="font-semibold">Insights: <span className="font-normal">{item.data.output.insights}</span></p>
                     </div>
                 );
             case 'photo-analysis':
                 return (
-                     <div className="flex gap-4">
-                        <div className="space-y-2">
-                           <div>
-                                <h4 className="font-semibold mb-1 flex items-center gap-2"><Stethoscope className="w-4 h-4"/>Possible Health Issues</h4>
-                                <ul className="list-disc list-inside text-sm text-muted-foreground">
-                                    {item.data.output.possibleHealthIssues.map((issue: string, i: number) => <li key={i}>{issue}</li>)}
-                                </ul>
-                           </div>
-                            <div>
-                                <h4 className="font-semibold mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4"/>At-Home Care Suggestions</h4>
-                                <ul className="list-disc list-inside text-sm text-muted-foreground">
-                                    {item.data.output.atHomeCareSuggestions.map((sug: string, i: number) => <li key={i}>{sug}</li>)}
-                                </ul>
-                           </div>
-                        </div>
-                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md ml-auto object-cover aspect-square" />
+                     <div className="space-y-2">
+                       <div>
+                            <h4 className="font-semibold mb-1 flex items-center gap-2"><Stethoscope className="w-4 h-4"/>Possible Health Issues</h4>
+                            <ul className="list-disc list-inside text-sm text-muted-foreground">
+                                {item.data.output.possibleHealthIssues.map((issue: string, i: number) => <li key={i}>{issue}</li>)}
+                            </ul>
+                       </div>
+                        <div>
+                            <h4 className="font-semibold mb-1 flex items-center gap-2"><CheckCircle className="w-4 h-4"/>At-Home Care Suggestions</h4>
+                            <ul className="list-disc list-inside text-sm text-muted-foreground">
+                                {item.data.output.atHomeCareSuggestions.map((sug: string, i: number) => <li key={i}>{sug}</li>)}
+                            </ul>
+                       </div>
                     </div>
                 );
             case 'details-analysis':
