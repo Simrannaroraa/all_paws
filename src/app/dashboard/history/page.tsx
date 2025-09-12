@@ -3,18 +3,19 @@
 
 import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle } from "lucide-react";
+import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle, Puzzle, PawPrint } from "lucide-react";
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
 import { format } from 'date-fns';
 import Image from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Progress } from '@/components/ui/progress';
 
 interface HistoryItem {
     id: string;
     userId: string;
-    type: 'mood' | 'photo-analysis' | 'details-analysis';
+    type: 'mood' | 'photo-analysis' | 'details-analysis' | 'matchmaker-analysis';
     data: any;
     createdAt: Timestamp;
 }
@@ -24,6 +25,7 @@ const getAnalysisIcon = (type: HistoryItem['type']) => {
         case 'mood': return <Camera className="w-5 h-5 text-primary" />;
         case 'photo-analysis': return <FileHeart className="w-5 h-5 text-primary" />;
         case 'details-analysis': return <HeartPulse className="w-5 h-5 text-primary" />;
+        case 'matchmaker-analysis': return <Puzzle className="w-5 h-5 text-primary" />;
         default: return <History className="w-5 h-5 text-primary" />;
     }
 }
@@ -59,15 +61,17 @@ export default function HistoryPage() {
         switch(item.type) {
             case 'mood':
                 return (
-                    <>
-                        <p className="font-semibold">Mood: <span className="font-normal">{item.data.output.mood}</span></p>
-                        <p className="font-semibold">Insights: <span className="font-normal">{item.data.output.insights}</span></p>
-                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md mt-2 object-cover aspect-square" />
-                    </>
+                    <div className="flex gap-4">
+                        <div>
+                            <p className="font-semibold">Mood: <span className="font-normal">{item.data.output.mood}</span></p>
+                            <p className="font-semibold">Insights: <span className="font-normal">{item.data.output.insights}</span></p>
+                        </div>
+                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md ml-auto object-cover aspect-square" />
+                    </div>
                 );
             case 'photo-analysis':
                 return (
-                     <>
+                     <div className="flex gap-4">
                         <div className="space-y-2">
                            <div>
                                 <h4 className="font-semibold mb-1 flex items-center gap-2"><Stethoscope className="w-4 h-4"/>Possible Health Issues</h4>
@@ -82,23 +86,44 @@ export default function HistoryPage() {
                                 </ul>
                            </div>
                         </div>
-                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md mt-2 object-cover aspect-square" />
-                    </>
+                        <Image src={item.data.photo} alt="Analyzed pet" width={100} height={100} className="rounded-md ml-auto object-cover aspect-square" />
+                    </div>
                 );
             case 'details-analysis':
                 return (
                     <div className="space-y-2">
                         <div>
-                            <h4 className="font-semibold mb-1">Nutrition Plan</h4>
+                            <h4 className="font-semibold mb-1 flex items-center gap-2"><HeartPulse className="w-4 h-4"/>Nutrition Plan</h4>
                             <p className="text-sm text-muted-foreground">{item.data.output.nutritionPlan}</p>
                         </div>
                          <div>
-                            <h4 className="font-semibold mb-1">Exercise Plan</h4>
+                            <h4 className="font-semibold mb-1 flex items-center gap-2"><PawPrint className="w-4 h-4"/>Exercise Plan</h4>
                             <p className="text-sm text-muted-foreground">{item.data.output.exercisePlan}</p>
                         </div>
                          <div>
-                            <h4 className="font-semibold mb-1">Routine Care Plan</h4>
+                            <h4 className="font-semibold mb-1 flex items-center gap-2"><Stethoscope className="w-4 h-4"/>Routine Care Plan</h4>
                             <p className="text-sm text-muted-foreground">{item.data.output.routineCarePlan}</p>
+                        </div>
+                    </div>
+                );
+            case 'matchmaker-analysis':
+                 return (
+                    <div className="space-y-4">
+                        <h4 className="font-semibold">Your Top 3 Pet Matches:</h4>
+                        <div className="grid md:grid-cols-3 gap-4">
+                            {item.data.output.map((rec: any, i: number) => (
+                                <div key={i} className="p-3 border rounded-lg bg-secondary/50">
+                                    <p className="font-semibold">{rec.breedName}</p>
+                                    <p className="text-sm text-muted-foreground">{rec.reasoning}</p>
+                                    <div className="mt-2">
+                                        <div className="flex justify-between items-center mb-1">
+                                            <span className="text-xs font-medium text-primary">Match</span>
+                                            <span className="text-xs font-medium text-primary">{rec.matchPercentage}%</span>
+                                        </div>
+                                        <Progress value={rec.matchPercentage} className="h-1"/>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 );

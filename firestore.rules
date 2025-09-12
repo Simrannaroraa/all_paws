@@ -1,33 +1,31 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to check ownership
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
-    }
-
-    // Users can read/update their own document, and any authenticated user can create theirs.
+    
+    // A user can read/update their own document, and any authenticated user can create one.
     match /users/{userId} {
-      allow read, update: if isOwner(userId);
+      allow read, update: if request.auth.uid == userId;
       allow create: if request.auth != null;
     }
 
-    // A user can read/write documents in a collection if the document's `userId` field matches their own.
+    // Users can only read/write pets that belong to them.
     match /pets/{petId} {
-      allow read, write: if isOwner(resource.data.ownerId);
+      allow read, write: if request.auth.uid == resource.data.ownerId;
     }
-    
+
+    // Users can only read/write history entries that belong to them.
     match /history/{historyId} {
-      allow read, write: if isOwner(resource.data.userId);
+      allow read, write: if request.auth.uid == resource.data.userId;
     }
 
+    // Users can only read/write reminders that belong to them.
     match /reminders/{reminderId} {
-        allow read, write: if isOwner(resource.data.userId);
+      allow read, write: if request.auth.uid == resource.data.userId;
     }
 
+    // Users can only read/write saved pets that belong to them.
     match /savedPets/{savedPetId} {
-        allow read, write: if isOwner(resource.data.userId);
+      allow read, write: if request.auth.uid == resource.data.userId;
     }
   }
 }

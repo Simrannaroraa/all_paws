@@ -8,7 +8,6 @@ import { collection, addDoc, deleteDoc, query, where, onSnapshot, doc, Timestamp
 
 export interface SavedPet {
     id?: string;
-    userId: string;
     breedName: string;
     matchPercentage: number;
     reasoning: string;
@@ -17,7 +16,7 @@ export interface SavedPet {
 
 interface SavedPetsContextType {
   savedPets: SavedPet[];
-  addSavedPet: (pet: Omit<SavedPet, 'id' | 'userId' | 'savedAt'>) => Promise<void>;
+  addSavedPet: (pet: Omit<SavedPet, 'id' | 'savedAt'>) => Promise<void>;
   removeSavedPet: (breedName: string) => Promise<void>;
 }
 
@@ -50,12 +49,19 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, [user]);
 
-  const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'userId' | 'savedAt'>) => {
+  const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'savedAt'>) => {
     if (!user) return;
+    const now = new Date();
     await addDoc(collection(db, 'savedPets'), {
         ...pet,
         userId: user.uid,
-        savedAt: new Date(),
+        savedAt: now,
+    });
+     await addDoc(collection(db, 'history'), {
+      userId: user.uid,
+      type: 'saved-pet',
+      data: { ...pet, savedAt: now },
+      createdAt: now,
     });
   };
 

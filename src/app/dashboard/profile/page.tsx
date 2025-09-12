@@ -8,15 +8,20 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { PawPrint, Edit, Upload } from "lucide-react";
+import { PawPrint, Edit, Upload, Loader2 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { db, storage } from "@/lib/firebase";
-import { doc, getDoc, collection, addDoc, query, where, onSnapshot } from "firebase/firestore";
+import { doc, getDoc, collection, addDoc, query, where, onSnapshot, updateDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 
+interface UserDetails {
+    gender: string;
+    age: number;
+    avatarUrl: string;
+}
 
 interface Pet {
     id: string;
@@ -27,15 +32,15 @@ interface Pet {
 }
 
 export default function ProfilePage() {
-    const { user, signOut } = useAuth();
+    const { user, signOut, setUser: setAuthUser } = useAuth();
     const { toast } = useToast();
     
     // User details from Firestore
-    const [userDetails, setUserDetails] = useState({ gender: "Prefer not to say", age: 30, avatarUrl: '' });
+    const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
+    const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
     
     const [isAddPetOpen, setIsAddPetOpen] = useState(false);
     const [myPets, setMyPets] = useState<Pet[]>([]);
-    const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
     
     // Add pet states
     const [newPetName, setNewPetName] = useState('');
@@ -43,38 +48,54 @@ export default function ProfilePage() {
     const [newPetAge, setNewPetAge] = useState('');
     const [newPetImage, setNewPetImage] = useState<File | null>(null);
     const [newPetImagePreview, setNewPetImagePreview] = useState<string | null>(null);
-    const [isUploading, setIsUploading] = useState(false);
+    const [isUploadingPet, setIsUploadingPet] = useState(false);
 
      useEffect(() => {
         if (user) {
-            const fetchUserDetails = async () => {
-                const userDocRef = doc(db, 'users', user.uid);
-                const userDoc = await getDoc(userDocRef);
-                if (userDoc.exists()) {
-                    setUserDetails(userDoc.data() as any);
+            const userDocRef = doc(db, 'users', user.uid);
+            const unsubscribeUser = onSnapshot(userDocRef, (doc) => {
+                if (doc.exists()) {
+                    setUserDetails(doc.data() as UserDetails);
                 }
-            };
-            fetchUserDetails();
+            });
 
             const q = query(collection(db, "pets"), where("ownerId", "==", user.uid));
-            const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const unsubscribePets = onSnapshot(q, (querySnapshot) => {
                 const petsData: Pet[] = [];
                 querySnapshot.forEach((doc) => {
                     petsData.push({ id: doc.id, ...doc.data() } as Pet);
                 });
                 setMyPets(petsData);
             });
-            return () => unsubscribe();
+            return () => {
+                unsubscribeUser();
+                unsubscribePets();
+            };
         }
     }, [user]);
 
-    const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
-        if (selectedFile) {
-            setAvatarPreview(URL.createObjectURL(selectedFile));
-            // Here you would typically upload the file and update the user's profile
+        if (selectedFile && user) {
+            setIsUploadingAvatar(true);
+            try {
+                const storageRef = ref(storage, `avatars/${user.uid}/${selectedFile.name}`);
+                const snapshot = await uploadBytes(storageRef, selectedFile);
+                const avatarUrl = await getDownloadURL(snapshot.ref);
+
+                const userDocRef = doc(db, 'users', user.uid);
+                await updateDoc(userDocRef, { avatarUrl });
+
+                toast({ title: 'Avatar updated!' });
+            } catch (error) {
+                console.error("Error updating avatar:", error);
+                toast({ variant: 'destructive', title: 'Error', description: 'Failed to update avatar.' });
+            } finally {
+                setIsUploadingAvatar(false);
+            }
         }
     };
+
 
     const handlePetFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -88,7 +109,7 @@ export default function ProfilePage() {
         e.preventDefault();
         if (!newPetName || !newPetAge || !user) return;
 
-        setIsUploading(true);
+        setIsUploadingPet(true);
 
          try {
             let imageUrl: string | null = null;
@@ -119,7 +140,7 @@ export default function ProfilePage() {
             console.error("Error adding pet: ", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet.' });
         } finally {
-            setIsUploading(false);
+            setIsUploadingPet(false);
         }
     };
 
@@ -140,18 +161,14 @@ export default function ProfilePage() {
                     <div className="flex items-start gap-6">
                         <div className="flex flex-col items-center gap-2">
                            <Avatar className="w-24 h-24 border-2 border-primary/50">
-                                {avatarPreview ? (
-                                    <AvatarImage src={avatarPreview} alt={user?.name} />
-                                ) : (
-                                    userDetails.avatarUrl && <AvatarImage src={userDetails.avatarUrl} alt={user?.name} />
-                                )}
+                                {userDetails?.avatarUrl && <AvatarImage src={userDetails.avatarUrl} alt={user?.name} />}
                                 <AvatarFallback className="text-3xl">{user?.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                              <Button asChild variant="outline" size="sm">
                                 <label htmlFor="avatar-upload" className="cursor-pointer">
-                                    <Upload className="mr-2 h-4 w-4"/>
+                                    {isUploadingAvatar ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Upload className="mr-2 h-4 w-4"/>}
                                     Change
-                                    <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleAvatarFileChange} />
+                                    <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleAvatarFileChange} disabled={isUploadingAvatar} />
                                 </label>
                             </Button>
                         </div>
@@ -166,18 +183,18 @@ export default function ProfilePage() {
                             </div>
                             <div>
                                 <Label htmlFor="age">Age</Label>
-                                <Input id="age" defaultValue={userDetails.age} disabled />
+                                <Input id="age" value={userDetails?.age || ''} disabled />
                             </div>
                              <div>
                                 <Label htmlFor="gender">Gender</Label>
-                                <Input id="gender" defaultValue={userDetails.gender} disabled />
+                                <Input id="gender" value={userDetails?.gender || ''} disabled />
                             </div>
                         </div>
                     </div>
                 </CardContent>
                 <CardFooter className="justify-between">
-                     <Button variant="outline">
-                        <Edit className="mr-2 h-4 w-4" /> Edit Profile
+                     <Button variant="outline" disabled>
+                        <Edit className="mr-2 h-4 w-4" /> Edit Profile (Soon)
                     </Button>
                     <Button variant="destructive" onClick={signOut}>Log Out</Button>
                 </CardFooter>
@@ -213,7 +230,7 @@ export default function ProfilePage() {
                                     <h3 className="font-semibold text-lg">{pet.name}</h3>
                                     <p className="text-sm text-muted-foreground">{pet.type}, {pet.age} years old</p>
                                 </div>
-                                <Button variant="ghost" size="icon" className="ml-auto">
+                                <Button variant="ghost" size="icon" className="ml-auto" disabled>
                                     <Edit className="h-4 w-4"/>
                                 </Button>
                             </div>
@@ -261,7 +278,7 @@ export default function ProfilePage() {
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button type="submit" disabled={isUploading}>{isUploading ? 'Saving...' : 'Save Pet'}</Button>
+                            <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? 'Saving...' : 'Save Pet'}</Button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

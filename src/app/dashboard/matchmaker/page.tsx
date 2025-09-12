@@ -16,6 +16,9 @@ import { useToast } from '@/hooks/use-toast';
 import { petMatcherQuestions } from '@/lib/data';
 import { Progress } from '@/components/ui/progress';
 import { useSavedPets } from '@/hooks/use-saved-pets';
+import { useAuth } from '@/hooks/use-auth';
+import { db } from '@/lib/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 
 
 type Answer = { question: string; answer: string };
@@ -30,6 +33,7 @@ export default function MatchmakerPage() {
     const [recommendations, setRecommendations] = useState<PetMatcherRecommendation[]>([]);
     const { toast } = useToast();
     const { addSavedPet, savedPets } = useSavedPets();
+    const { user } = useAuth();
 
     const handleOwnerTypeSelect = (type: 'first-time' | 'owner') => {
         setOwnerType(type);
@@ -46,6 +50,20 @@ export default function MatchmakerPage() {
             setCurrentQuestionIndex(currentQuestionIndex + 1);
         }
     };
+
+    const saveToHistory = async (data: any) => {
+        if (!user) return;
+        try {
+            await addDoc(collection(db, 'history'), {
+                userId: user.uid,
+                type: 'matchmaker-analysis',
+                data,
+                createdAt: serverTimestamp(),
+            });
+        } catch (error) {
+            console.error("Error saving to history: ", error);
+        }
+    }
     
     const handleAnalyze = async () => {
         setLoading(true);
@@ -58,6 +76,7 @@ export default function MatchmakerPage() {
             if (response.recommendations) {
                 setRecommendations(response.recommendations);
                 setStep('results');
+                await saveToHistory({ input: { ownerType, answers }, output: response.recommendations });
             }
         } catch (error) {
              toast({ variant: "destructive", title: "Error", description: "Could not generate recommendations." });
@@ -71,7 +90,6 @@ export default function MatchmakerPage() {
             breedName: pet.breedName,
             matchPercentage: pet.matchPercentage,
             reasoning: pet.reasoning,
-            savedAt: new Date(),
         });
         toast({ title: "Pet Saved!", description: `${pet.breedName} has been added to your saved pets.`});
     };
