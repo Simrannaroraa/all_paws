@@ -1,33 +1,42 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if the user owns the data
     function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+      return request.auth.uid == userId;
     }
 
+    // Users can only read and update their own user document
     match /users/{userId} {
-      // Users can read, update, and delete their own user document.
-      allow read, update, delete: if isOwner(userId);
-      // Any authenticated user can create their own user document during sign-up.
-      allow create: if request.auth != null;
-
-      // Rules for all subcollections under a user document.
-      // This covers pets, reminders, history, and savedPets.
-      match /{subcollection}/{docId} {
-        // Users can perform all actions on documents within their own subcollections.
-        allow read, write, delete: if isOwner(userId);
-      }
+      allow read, update: if isAuthenticated() && isOwner(userId);
+      // Deny create and delete on the top-level user doc for safety
+      allow create, delete: if false;
     }
-
+    
+    // Rules for all subcollections under a user's document
+    match /users/{userId}/{collectionId}/{docId} {
+      // Allow full access (create, read, update, delete) if the user is the owner of the parent user document.
+      // This single rule covers pets, history, reminders, and savedPets subcollections.
+      allow read, write: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // Community posts can be read by any authenticated user
     match /communityPosts/{postId} {
-      // Any authenticated user can read community posts.
-      allow read: if request.auth != null;
-      // An authenticated user can create a post, but the post's author uid must match their own.
-      allow create: if request.auth != null && request.resource.data.author.uid == request.auth.uid;
-      // A user can only update or delete a post if they are the original author.
-      allow update, delete: if request.auth != null && resource.data.author.uid == request.auth.uid;
+      allow read: if isAuthenticated();
+      // Users can create posts
+      allow create: if isAuthenticated();
+      // Users can only update or delete their own posts
+      allow update, delete: if isAuthenticated() && resource.data.author.uid == request.auth.uid;
     }
   }
 }
+
+    

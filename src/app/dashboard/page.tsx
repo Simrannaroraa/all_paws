@@ -81,6 +81,9 @@ export default function DashboardPage() {
                     petsData.push({ id: doc.id, ...doc.data() } as Pet);
                 });
                 setMyPets(petsData);
+            }, (error) => {
+                console.error("Error fetching pets: ", error);
+                // Optionally show a toast message if fetching fails
             });
             return () => unsubscribe();
         }
@@ -96,7 +99,10 @@ export default function DashboardPage() {
     
     const handleAddPet = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!newPetName || !newPetAge || !user) return;
+        if (!newPetName || !newPetAge || !user) {
+            toast({ variant: 'destructive', title: 'Missing Information', description: 'Please fill out all required pet information.' });
+            return;
+        }
 
         setIsUploadingPet(true);
 
@@ -127,7 +133,7 @@ export default function DashboardPage() {
 
         } catch (error) {
             console.error("Error adding pet: ", error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet.' });
+            toast({ variant: 'destructive', title: 'Error', description: 'Failed to add pet. Check permissions and try again.' });
         } finally {
             setIsUploadingPet(false);
         }
@@ -189,7 +195,53 @@ export default function DashboardPage() {
                             <CardTitle className="font-headline text-xl">My Pets</CardTitle>
                             <CardDescription>Your furry family members.</CardDescription>
                         </div>
-                        <Button variant="outline" onClick={() => setIsAddPetOpen(true)}>Add Pet</Button>
+                        <Dialog open={isAddPetOpen} onOpenChange={setIsAddPetOpen}>
+                            <DialogTrigger asChild>
+                                <Button variant="outline">Add Pet</Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Add a New Pet</DialogTitle>
+                                </DialogHeader>
+                                <form onSubmit={handleAddPet} className="space-y-4">
+                                    <div className="space-y-2">
+                                        <Label>Pet Type</Label>
+                                        <RadioGroup value={newPetType} onValueChange={(val) => setNewPetType(val as 'Dog' | 'Cat')} className="flex gap-4">
+                                                <Label htmlFor="dash-dog" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                                <RadioGroupItem value="Dog" id="dash-dog" className="sr-only" />
+                                                <span>Dog</span>
+                                            </Label>
+                                            <Label htmlFor="dash-cat" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                                <RadioGroupItem value="Cat" id="dash-cat" className="sr-only" />
+                                                <span>Cat</span>
+                                            </Label>
+                                        </RadioGroup>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pet-name-dash">Pet's Name</Label>
+                                        <Input id="pet-name-dash" value={newPetName} onChange={(e) => setNewPetName(e.target.value)} placeholder="e.g., Buddy" required />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="pet-age-dash">Pet's Age (years)</Label>
+                                        <Input id="pet-age-dash" type="number" value={newPetAge} onChange={(e) => setNewPetAge(e.target.value)} placeholder="e.g., 5" required />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label>Upload a picture</Label>
+                                        <div className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border">
+                                            {newPetImagePreview ? (
+                                                <Image src={newPetImagePreview} alt="Pet preview" width={150} height={150} className="object-cover rounded-lg aspect-square" />
+                                            ) : (
+                                                <Upload className="w-12 h-12 text-muted-foreground" />
+                                            )}
+                                            <Input id="picture-dash" type="file" accept="image/*" onChange={handlePetFileChange} className="mt-4" />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</> : 'Save Pet'}</Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 </CardHeader>
                 <CardContent className="grid gap-6 md:grid-cols-2">
@@ -221,7 +273,7 @@ export default function DashboardPage() {
                                 </div>
                                  <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button variant="ghost" size="icon" className="ml-auto">
+                                        <Button variant="ghost" size="icon" className="ml-auto flex-shrink-0 h-8 w-8">
                                             <Trash2 className="h-4 w-4 text-destructive/70"/>
                                         </Button>
                                     </AlertDialogTrigger>
@@ -243,52 +295,6 @@ export default function DashboardPage() {
                     )}
                 </CardContent>
             </Card>
-
-            <Dialog open={isAddPetOpen} onOpenChange={setIsAddPetOpen}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Add a New Pet</DialogTitle>
-                    </DialogHeader>
-                    <form onSubmit={handleAddPet} className="space-y-4">
-                        <div className="space-y-2">
-                            <Label>Pet Type</Label>
-                            <RadioGroup value={newPetType} onValueChange={(val) => setNewPetType(val as 'Dog' | 'Cat')} className="flex gap-4">
-                                    <Label htmlFor="dash-dog" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
-                                    <RadioGroupItem value="Dog" id="dash-dog" className="sr-only" />
-                                    <span>Dog</span>
-                                </Label>
-                                <Label htmlFor="dash-cat" className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
-                                    <RadioGroupItem value="Cat" id="dash-cat" className="sr-only" />
-                                    <span>Cat</span>
-                                </Label>
-                            </RadioGroup>
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="pet-name-dash">Pet's Name</Label>
-                            <Input id="pet-name-dash" value={newPetName} onChange={(e) => setNewPetName(e.target.value)} placeholder="e.g., Buddy" required />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="pet-age-dash">Pet's Age (years)</Label>
-                            <Input id="pet-age-dash" type="number" value={newPetAge} onChange={(e) => setNewPetAge(e.target.value)} placeholder="e.g., 5" required />
-                        </div>
-                        <div className="space-y-2">
-                            <Label>Upload a picture</Label>
-                            <div className="flex flex-col items-center justify-center w-full p-6 border-2 border-dashed rounded-lg border-border">
-                                {newPetImagePreview ? (
-                                    <Image src={newPetImagePreview} alt="Pet preview" width={150} height={150} className="object-cover rounded-lg aspect-square" />
-                                ) : (
-                                    <Upload className="w-12 h-12 text-muted-foreground" />
-                                )}
-                                <Input id="picture-dash" type="file" accept="image/*" onChange={handlePetFileChange} className="mt-4" />
-                            </div>
-                        </div>
-                        <DialogFooter>
-                            <Button type="submit" disabled={isUploadingPet}>{isUploadingPet ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</> : 'Save Pet'}</Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-
         </div>
     );
 }
