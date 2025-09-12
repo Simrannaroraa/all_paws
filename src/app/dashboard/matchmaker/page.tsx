@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { PetMatcherRecommendation, petMatcher, PetMatcherQuestion } from '@/ai/flows/pet-matcher-flow';
 import { useToast } from '@/hooks/use-toast';
 import { petMatcherQuestions } from '@/lib/data';
+import { Progress } from '@/components/ui/progress';
 
 
 type Answer = { question: string; answer: string };
@@ -84,7 +85,6 @@ export default function MatchmakerPage() {
     };
 
     const currentQuestion = questions[currentQuestionIndex];
-    const progress = questions.length > 0 ? ((currentQuestionIndex) / questions.length) * 100 : 0;
 
     return (
         <div className="max-w-2xl mx-auto w-full">
