@@ -1,15 +1,10 @@
+
 import { Logo } from "@/components/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { PawPrint, Heart, BrainCircuit } from "lucide-react";
 import Image from 'next/image';
-
-const teamMembers = [
-    { name: 'Alice Johnson', role: 'Founder & CEO', avatarId: 'avatar-1' },
-    { name: 'Bob Williams', role: 'Lead Veterinarian', avatarId: 'avatar-2' },
-    { name: 'Charlie Brown', role: 'Head of AI Development', avatarId: 'avatar-3' },
-];
 
 const values = [
     {
@@ -69,30 +64,6 @@ export default function AboutPage() {
                                 <p className="text-muted-foreground mt-2">{value.description}</p>
                             </div>
                         ))}
-                    </div>
-                </section>
-
-                <section className="my-12 md:my-24 text-center">
-                    <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl font-headline">Meet Our Team</h2>
-                    <p className="mx-auto max-w-[700px] text-muted-foreground md:text-lg mt-4">
-                        The dedicated individuals making it all happen.
-                    </p>
-                    <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {teamMembers.map((member) => {
-                             const avatarImg = PlaceHolderImages.find(p => p.id === member.avatarId);
-                             return (
-                                <Card key={member.name} className="text-center shadow-lg hover:shadow-xl transition-shadow">
-                                    <CardHeader>
-                                        <Avatar className="w-24 h-24 mx-auto mb-4">
-                                            {avatarImg && <AvatarImage src={avatarImg.imageUrl} alt={member.name} />}
-                                            <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
-                                        </Avatar>
-                                        <CardTitle>{member.name}</CardTitle>
-                                        <CardDescription>{member.role}</CardDescription>
-                                    </CardHeader>
-                                </Card>
-                             )
-                        })}
                     </div>
                 </section>
             </div>
