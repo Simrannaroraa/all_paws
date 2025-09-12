@@ -1,40 +1,48 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Default to deny all access
-    match /{document=**} {
-      allow read, write: if false;
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // Users can read and update their own profile information.
-    // User documents are created during signup.
+    // Helper function to check if the user is the owner of the document
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Users can read and update their own profile, and create it.
     match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow read, update: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated();
     }
 
-    // Users can manage their own pets.
+    // Users can manage their own pets
     match /pets/{petId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/pets/$(petId)).data.ownerId;
+      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.ownerId);
+      // For read, update, delete on existing docs
+      allow read, update, delete: if isAuthenticated() && isOwner(get(/databases/$(database)/documents/pets/$(petId)).data.ownerId);
     }
 
-    // Users can manage their own reminders.
+    // Users can manage their own reminders
     match /reminders/{reminderId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId;
-    }
-
-    // Users can manage their own saved pets.
-    match /savedPets/{savedPetId} {
-      allow read, create, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow read, create, delete: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId;
+       allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
+       // For read, update, delete on existing docs
+       allow read, update, delete: if isAuthenticated() && isOwner(get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId);
     }
     
-    // Users can create and read their own history records.
+    // Users can manage their own saved pets
+    match /savedPets/{savedPetId} {
+      allow read, create, update, delete: if isAuthenticated() && isOwner(request.resource.data.userId);
+       // For read, update, delete on existing docs
+      allow read, update, delete: if isAuthenticated() && isOwner(get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId);
+    }
+
+    // Users can create and read their own history, but not update or delete it.
     match /history/{historyId} {
-      allow read, create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow read: if request.auth != null && request.auth.uid == get(/databases/$(database)/documents/history/$(historyId)).data.userId;
+      allow read, create: if isAuthenticated() && isOwner(request.resource.data.userId);
     }
   }
 }
