@@ -52,7 +52,7 @@
     {
       "id": "vet-map-1",
       "description": "A map showing a city with pins for locations",
-      "imageUrl": "https://picsum.photos/seed/vetmap1/1200/400",
+      "imageUrl": "https://images.unsplash.com/photo-1518914781460-a3ada465edec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx2ZXR8ZW58MHx8fHwxNzU3NzAyNTMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "map city"
     },
     {
@@ -100,7 +100,7 @@
     {
       "id": "reminders-1",
       "description": "A person marking a date on a calendar with their pet nearby",
-      "imageUrl": "https://picsum.photos/seed/reminders1/600/400",
+      "imageUrl": "https://images.unsplash.com/photo-1633526543814-9718c8922b7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxyZW1pbmRlcnxlbnwwfHx8fDE3NTc3MDI1NDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "calendar pet"
     }
   ]
