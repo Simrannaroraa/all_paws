@@ -1,19 +1,21 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Users can only read their own user document.
-    // Anyone can create a user document (for sign-up).
     match /users/{userId} {
-      allow read: if request.auth.uid == userId;
-      allow create: if request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
     }
 
-    // Users can create, read, update, and delete their own pets.
     match /pets/{petId} {
-      allow read, delete, update: if request.auth.uid == resource.data.ownerId;
-      allow create: if request.auth.uid == request.resource.data.ownerId;
+      // Allow user to get a single pet document if they are the owner
+      allow get: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
+      
+      // Allow user to list pets if they are querying for their own pets
+      allow list: if request.auth != null && request.query.where.get('ownerId', '') == request.auth.uid;
+
+      // Allow user to create, update, delete their own pets
+      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
     }
   }
 }
