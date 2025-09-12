@@ -3,30 +3,31 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read and update their own user document
+
+    // Users can only read and write their own data
     match /users/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth.uid == userId;
     }
 
-    // Users can manage their own pets
+    // Pets can be read by anyone, but only created, updated, or deleted by the owner
     match /pets/{petId} {
-      allow read, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      allow read;
+      allow create, update, delete: if request.auth.uid == request.resource.data.ownerId;
     }
 
-    // Users can manage their own reminders
+    // Reminders can only be managed by the user who created them
     match /reminders/{reminderId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.userId || request.auth.uid == resource.data.userId;
-    }
-
-    // Users can manage their own saved pets
-    match /savedPets/{savedPetId} {
-       allow read, create, delete: if request.auth != null && (request.auth.uid == request.resource.data.userId || request.auth.uid == resource.data.userId);
+      allow read, write: if request.auth.uid == resource.data.userId;
     }
     
-    // Users can manage their own history
+    // Saved pets can only be managed by the user who saved them
+    match /savedPets/{savedPetId} {
+        allow read, write: if request.auth.uid == resource.data.userId;
+    }
+
+    // History can only be created and read by the user
     match /history/{historyId} {
-       allow read, create, delete: if request.auth != null && (request.auth.uid == request.resource.data.userId || request.auth.uid == resource.data.userId);
+        allow read, create: if request.auth.uid == resource.data.userId;
     }
   }
 }
