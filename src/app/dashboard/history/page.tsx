@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle, Puzzle, PawPrint } from "lucide-react";
+import { History, FileHeart, Camera, HeartPulse, Stethoscope, CheckCircle, Puzzle, PawPrint, Bookmark } from "lucide-react";
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { collection, query, where, orderBy, onSnapshot, Timestamp } from 'firebase/firestore';
@@ -15,7 +15,7 @@ import { Progress } from '@/components/ui/progress';
 interface HistoryItem {
     id: string;
     userId: string;
-    type: 'mood' | 'photo-analysis' | 'details-analysis' | 'matchmaker-analysis';
+    type: 'mood' | 'photo-analysis' | 'details-analysis' | 'matchmaker-analysis' | 'saved-pet';
     data: any;
     createdAt: Timestamp;
 }
@@ -26,7 +26,19 @@ const getAnalysisIcon = (type: HistoryItem['type']) => {
         case 'photo-analysis': return <FileHeart className="w-5 h-5 text-primary" />;
         case 'details-analysis': return <HeartPulse className="w-5 h-5 text-primary" />;
         case 'matchmaker-analysis': return <Puzzle className="w-5 h-5 text-primary" />;
+        case 'saved-pet': return <Bookmark className="w-5 h-5 text-primary" />;
         default: return <History className="w-5 h-5 text-primary" />;
+    }
+}
+
+const getAnalysisTitle = (type: HistoryItem['type']) => {
+     switch (type) {
+        case 'mood': return 'Mood Translator';
+        case 'photo-analysis': return 'Photo Health Analysis';
+        case 'details-analysis': return 'Details Health Analysis';
+        case 'matchmaker-analysis': return 'Pet Matchmaker';
+        case 'saved-pet': return 'Pet Saved';
+        default: return 'History';
     }
 }
 
@@ -127,6 +139,20 @@ export default function HistoryPage() {
                         </div>
                     </div>
                 );
+            case 'saved-pet':
+                return (
+                    <div>
+                        <p>You saved a new pet breed: <span className="font-semibold">{item.data.breedName}</span></p>
+                        <p className="text-sm text-muted-foreground">{item.data.reasoning}</p>
+                         <div className="mt-2">
+                            <div className="flex justify-between items-center mb-1">
+                                <span className="text-xs font-medium text-primary">Match</span>
+                                <span className="text-xs font-medium text-primary">{item.data.matchPercentage}%</span>
+                            </div>
+                            <Progress value={item.data.matchPercentage} className="h-1"/>
+                        </div>
+                    </div>
+                )
             default:
                 return <p>Unknown history type</p>;
         }
@@ -167,7 +193,7 @@ export default function HistoryPage() {
                                     <div>
                                         <CardTitle className="font-headline text-xl flex items-center gap-2">
                                             {getAnalysisIcon(item.type)}
-                                            {item.type.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
+                                            {getAnalysisTitle(item.type)}
                                         </CardTitle>
                                         <CardDescription>{format(item.createdAt.toDate(), 'PPP p')}</CardDescription>
                                     </div>
