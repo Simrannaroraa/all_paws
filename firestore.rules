@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users can read and update their own user document, and anyone can create a user document
+    // Users can read and update their own user document, and anyone can create one.
     match /users/{userId} {
       allow read, update: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
@@ -11,33 +11,33 @@ service cloud.firestore {
     // Rules for pets collection
     match /pets/{petId} {
       // Allow users to get their own pet document
-      allow get: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
+      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
       // Allow users to query for their own pets
       allow list: if request.auth != null && request.query.where.get("ownerId") == request.auth.uid;
-      // Allow users to create, update, and delete their own pets
+      // Allow users to create their own pets
       allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if request.auth != null && get(/databases/$(database)/documents/pets/$(petId)).data.ownerId == request.auth.uid;
     }
     
     // Rules for history collection
     match /history/{historyId} {
-      // Allow users to create their own history entries
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
-      // Allow users to read/query their own history entries
+      // Allow users to read and create their own history entries
       allow read: if request.auth != null && resource.data.userId == request.auth.uid;
       allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
     // Rules for reminders collection
     match /reminders/{reminderId} {
-      allow read, create, update, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/reminders/$(reminderId)).data.userId == request.auth.uid;
       allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
 
     // Rules for savedPets collection
     match /savedPets/{savedPetId} {
-        allow read, create, delete: if request.auth != null && request.auth.uid == request.resource.data.userId;
-        allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+      allow get, update, delete: if request.auth != null && get(/databases/$(database)/documents/savedPets/$(savedPetId)).data.userId == request.auth.uid;
+      allow list: if request.auth != null && request.query.where.get("userId") == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
   }
 }
