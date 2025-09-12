@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           name,
           email,
         });
-        router.push('/onboarding');
+        router.push('/dashboard');
       });
   };
 
