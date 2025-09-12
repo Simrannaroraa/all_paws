@@ -36,13 +36,17 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
     const unsubscribe = onSnapshot(q, (snapshot) => {
         const userSavedPets = snapshot.docs.map(doc => {
             const data = doc.data();
+            // Ensure savedAt exists and is a Timestamp before converting
+            const savedAtDate = data.savedAt instanceof Timestamp ? data.savedAt.toDate() : new Date();
             return {
                 id: doc.id,
                 ...data,
-                savedAt: data.savedAt ? (data.savedAt as Timestamp).toDate() : new Date(),
+                savedAt: savedAtDate,
             } as SavedPet;
         });
         setSavedPets(userSavedPets);
+    }, (error) => {
+        console.error("Error fetching saved pets:", error);
     });
 
     return () => unsubscribe();
@@ -50,14 +54,12 @@ export const SavedPetsProvider = ({ children }: { children: ReactNode }) => {
 
   const addSavedPet = async (pet: Omit<SavedPet, 'id' | 'savedAt'>) => {
     if (!user) return;
-    const now = serverTimestamp();
-    const petToSave = {
+    
+    await addDoc(collection(db, 'savedPets'), {
         ...pet,
         userId: user.uid,
-        savedAt: now,
-    };
-    
-    await addDoc(collection(db, 'savedPets'), petToSave);
+        savedAt: serverTimestamp(),
+    });
   };
 
   const removeSavedPet = async (breedName: string) => {
