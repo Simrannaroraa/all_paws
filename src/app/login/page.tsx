@@ -79,8 +79,8 @@ export default function LoginPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="login-password">Password</Label>
-                     <Link href="/forgot-password" passHref legacyBehavior>
-                        <a className="text-sm text-muted-foreground hover:underline">Forgot password?</a>
+                     <Link href="/forgot-password"  className="text-sm text-muted-foreground hover:underline">
+                        Forgot password?
                     </Link>
                   </div>
                   <div className="relative">
