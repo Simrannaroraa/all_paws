@@ -1,39 +1,3 @@
-export const communityPosts = [
-  {
-    id: 1,
-    author: {
-      name: 'Jane Doe',
-      avatarUrl: 'https://picsum.photos/seed/avatar1/100/100',
-    },
-    timestamp: '2h ago',
-    content: "Just adopted this little guy! Any tips for first-time puppy owners? 🐶",
-    imageUrl: 'https://picsum.photos/seed/pet1/400/300',
-    likes: 125,
-  },
-  {
-    id: 2,
-    author: {
-      name: 'John Smith',
-      avatarUrl: 'https://picsum.photos/seed/avatar2/100/100',
-    },
-    timestamp: '5h ago',
-    content: "My cat, Mittens, has been loving her new scratching post. What are your cat's favorite toys?",
-    imageUrl: 'https://picsum.photos/seed/pet2/400/300',
-    likes: 88,
-  },
-    {
-    id: 3,
-    author: {
-      name: 'Sarah Lee',
-      avatarUrl: 'https://picsum.photos/seed/avatar3/100/100',
-    },
-    timestamp: '1d ago',
-    content: "Enjoying a beautiful day at the park with my best friend. ❤️",
-    imageUrl: 'https://picsum.photos/seed/pet5/400/300',
-    likes: 210,
-  },
-];
-
 export const vets = [
   {
     id: 1,
