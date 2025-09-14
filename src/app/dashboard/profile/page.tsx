@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Skeleton } from "@/components/ui/skeleton";
+import Image from "next/image";
 
 interface UserDetails {
     gender: string;
@@ -37,6 +38,8 @@ export default function ProfilePage() {
     const [editName, setEditName] = useState('');
     const [editAge, setEditAge] = useState('');
     const [editGender, setEditGender] = useState('');
+    const [editAvatarFile, setEditAvatarFile] = useState<File | null>(null);
+    const [editAvatarPreview, setEditAvatarPreview] = useState<string | null>(null);
     const [isSaving, setIsSaving] = useState(false);
     
      useEffect(() => {
@@ -46,10 +49,11 @@ export default function ProfilePage() {
                 if (doc.exists()) {
                     const data = doc.data() as UserDetails
                     setUserDetails(data);
-                    // Pre-fill form state when modal opens
+                    // Pre-fill form state when data is loaded
                     setEditName(data.name || user.name);
                     setEditAge(data.age?.toString() || '');
                     setEditGender(data.gender || '');
+                    setEditAvatarPreview(data.avatarUrl || user.avatarUrl || null);
                 }
                 setDetailsLoading(false);
             });
@@ -61,24 +65,24 @@ export default function ProfilePage() {
             setDetailsLoading(false);
         }
     }, [user, authLoading]);
+    
+     const handleAvatarUpload = async (file: File): Promise<string> => {
+        if (!user) throw new Error("User not authenticated");
+        const storageRef = ref(storage, `avatars/${user.uid}/${file.name}`);
+        const snapshot = await uploadBytes(storageRef, file);
+        return getDownloadURL(snapshot.ref);
+    };
 
     const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
-        if (selectedFile && user) {
+        if (selectedFile) {
             setIsUploadingAvatar(true);
             try {
-                const storageRef = ref(storage, `avatars/${user.uid}/${selectedFile.name}`);
-                const snapshot = await uploadBytes(storageRef, selectedFile);
-                const avatarUrl = await getDownloadURL(snapshot.ref);
-
-                const userDocRef = doc(db, 'users', user.uid);
+                const avatarUrl = await handleAvatarUpload(selectedFile);
+                const userDocRef = doc(db, 'users', user!.uid);
                 await updateDoc(userDocRef, { avatarUrl });
 
-                setAuthUser(prevUser => {
-                    if (!prevUser) return null;
-                    return { ...prevUser, avatarUrl };
-                });
-
+                setAuthUser(prevUser => prevUser ? { ...prevUser, avatarUrl } : null);
                 toast({ title: 'Avatar updated!' });
             } catch (error) {
                 console.error("Error updating avatar:", error);
@@ -95,25 +99,45 @@ export default function ProfilePage() {
         
         setIsSaving(true);
         try {
+            let avatarUrl = user.avatarUrl || '';
+            if (editAvatarFile) {
+                avatarUrl = await handleAvatarUpload(editAvatarFile);
+            }
+
             const userDocRef = doc(db, 'users', user.uid);
-            await updateDoc(userDocRef, {
+            const updatedData = {
                 name: editName,
                 age: parseInt(editAge, 10),
-                gender: editGender
-            });
+                gender: editGender,
+                avatarUrl: avatarUrl
+            };
+            await updateDoc(userDocRef, updatedData);
 
             setAuthUser(prevUser => {
                 if (!prevUser) return null;
-                return { ...prevUser, name: editName };
+                return { 
+                    ...prevUser, 
+                    name: updatedData.name,
+                    avatarUrl: updatedData.avatarUrl,
+                };
             });
             
             toast({ title: "Profile updated successfully!" });
             setIsEditModalOpen(false);
+            setEditAvatarFile(null); // Reset file input after saving
         } catch (error) {
             console.error("Error updating profile: ", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to update profile.' });
         } finally {
             setIsSaving(false);
+        }
+    };
+    
+    const handleEditAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setEditAvatarFile(file);
+            setEditAvatarPreview(URL.createObjectURL(file));
         }
     };
 
@@ -198,6 +222,16 @@ export default function ProfilePage() {
                             </DialogHeader>
                             <form onSubmit={handleProfileUpdate} className="space-y-4">
                                <div className="space-y-2">
+                                    <Label>Profile Picture</Label>
+                                    <div className="flex items-center gap-4">
+                                        <Avatar className="w-20 h-20">
+                                            {editAvatarPreview && <AvatarImage src={editAvatarPreview} />}
+                                            <AvatarFallback className="text-2xl">{editName?.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <Input id="edit-avatar" type="file" accept="image/*" onChange={handleEditAvatarChange} className="max-w-xs" />
+                                    </div>
+                               </div>
+                               <div className="space-y-2">
                                     <Label htmlFor="edit-name">Name</Label>
                                     <Input id="edit-name" value={editName} onChange={(e) => setEditName(e.target.value)} required />
                                </div>
@@ -207,17 +241,17 @@ export default function ProfilePage() {
                                </div>
                                <div className="space-y-2">
                                     <Label>Gender</Label>
-                                    <RadioGroup value={editGender} onValueChange={setEditGender} className="flex gap-4">
+                                    <RadioGroup value={editGender} onValueChange={setEditGender} className="flex flex-wrap gap-4">
                                         {['Male', 'Female', 'Other', 'Prefer not to say'].map(type => (
-                                             <Label key={type} htmlFor={type} className="flex items-center p-2 px-4 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
-                                                <RadioGroupItem value={type} id={type} className="sr-only" />
+                                             <Label key={type} htmlFor={`edit-${type}`} className="flex items-center p-2 px-3 border rounded-lg cursor-pointer hover:bg-accent hover:text-accent-foreground has-[:checked]:bg-primary has-[:checked]:text-primary-foreground text-sm">
+                                                <RadioGroupItem value={type} id={`edit-${type}`} className="sr-only" />
                                                 <span>{type}</span>
                                             </Label>
                                         ))}
                                     </RadioGroup>
                                </div>
                                <DialogFooter>
-                                    <Button type="submit" disabled={isSaving}>{isSaving ? 'Saving...' : 'Save Changes'}</Button>
+                                    <Button type="submit" disabled={isSaving}>{isSaving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Saving...</> : 'Save Changes'}</Button>
                                </DialogFooter>
                             </form>
                         </DialogContent>
@@ -227,5 +261,4 @@ export default function ProfilePage() {
             </Card>
         </div>
     );
-
-    
+}
