@@ -125,7 +125,7 @@ export default function CommunityPage() {
             const postData: any = {
                 author: {
                     name: user.name,
-                    avatarUrl: user.avatarUrl || `https://picsum.photos/seed/${user.name}/100/100`,
+                    avatarUrl: user.avatarUrl || '',
                     uid: user.uid,
                 },
                 timestamp: serverTimestamp(),
@@ -306,5 +306,7 @@ export default function CommunityPage() {
         </div>
     );
 }
+
+    
 
     
