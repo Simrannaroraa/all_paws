@@ -74,6 +74,10 @@ export default function VetFinderPage() {
         }
     };
 
+    const mapSrc = searchQuery
+        ? `https://placehold.co/1200x400/e2e8f0/64748b?text=Map+of+${encodeURIComponent(searchQuery)}`
+        : `https://placehold.co/1200x400/e2e8f0/64748b?text=Search+for+a+location`;
+
     return (
         <div className="space-y-8 max-w-4xl mx-auto">
             <div className="space-y-2">
@@ -107,20 +111,13 @@ export default function VetFinderPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="w-full h-64 md:h-96 rounded-lg bg-secondary flex items-center justify-center">
-                        {searchQuery ? (
-                             <Image 
-                                src={`https://placehold.co/1200x400/e2e8f0/64748b?text=Map+of+${encodeURIComponent(searchQuery)}`}
-                                alt={`Map showing ${searchQuery}`}
-                                width={1200}
-                                height={400}
-                                className="w-full object-cover h-full rounded-lg"
-                            />
-                        ) : (
-                            <div className="text-center text-muted-foreground">
-                                <MapPin className="mx-auto h-12 w-12" />
-                                <p>Search for a location to see the map</p>
-                            </div>
-                        )}
+                        <Image 
+                            src={mapSrc}
+                            alt={searchQuery ? `Map showing ${searchQuery}` : "Map placeholder"}
+                            width={1200}
+                            height={400}
+                            className="w-full object-cover h-full rounded-lg"
+                        />
                     </div>
                 </CardContent>
                 {searchQuery && (
