@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Logo } from "@/components/logo";
@@ -43,9 +44,9 @@ export function Footer() {
                 </div>
                 <div className="grid gap-4 text-sm">
                     <h3 className="font-semibold">Contact Us</h3>
-                    <form className="space-y-2">
-                        <Input type="email" placeholder="Your email" className="h-9"/>
-                        <Textarea placeholder="Your query" rows={3} />
+                    <form action="https://formspree.io/f/movnypby" method="POST" className="space-y-2">
+                        <Input type="email" name="email" placeholder="Your email" className="h-9"/>
+                        <Textarea name="message" placeholder="Your query" rows={3} />
                         <Button type="submit" className="w-full">Submit</Button>
                     </form>
                 </div>
