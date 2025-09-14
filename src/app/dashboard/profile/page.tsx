@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -44,6 +43,7 @@ export default function ProfilePage() {
     
      useEffect(() => {
         if (user) {
+            setDetailsLoading(true);
             const userDocRef = doc(db, 'users', user.uid);
             const unsubscribeUser = onSnapshot(userDocRef, (doc) => {
                 if (doc.exists()) {
@@ -99,18 +99,18 @@ export default function ProfilePage() {
         
         setIsSaving(true);
         try {
-            let avatarUrl = user.avatarUrl || '';
-            if (editAvatarFile) {
-                avatarUrl = await handleAvatarUpload(editAvatarFile);
-            }
-
-            const userDocRef = doc(db, 'users', user.uid);
-            const updatedData = {
+            const updatedData: any = {
                 name: editName,
                 age: parseInt(editAge, 10),
                 gender: editGender,
-                avatarUrl: avatarUrl
             };
+
+            if (editAvatarFile) {
+                const avatarUrl = await handleAvatarUpload(editAvatarFile);
+                updatedData.avatarUrl = avatarUrl;
+            }
+
+            const userDocRef = doc(db, 'users', user.uid);
             await updateDoc(userDocRef, updatedData);
 
             setAuthUser(prevUser => {
@@ -118,13 +118,13 @@ export default function ProfilePage() {
                 return { 
                     ...prevUser, 
                     name: updatedData.name,
-                    avatarUrl: updatedData.avatarUrl,
+                    avatarUrl: updatedData.avatarUrl || prevUser.avatarUrl,
                 };
             });
             
             toast({ title: "Profile updated successfully!" });
             setIsEditModalOpen(false);
-            setEditAvatarFile(null); // Reset file input after saving
+            setEditAvatarFile(null);
         } catch (error) {
             console.error("Error updating profile: ", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to update profile.' });
