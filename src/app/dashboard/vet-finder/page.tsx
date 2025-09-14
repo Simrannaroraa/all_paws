@@ -5,12 +5,17 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, Search, Loader2, AlertCircle } from "lucide-react";
 import Image from 'next/image';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
 
 export default function VetFinderPage() {
     const [location, setLocation] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
+    const [isDetecting, setIsDetecting] = useState(false);
+    const { toast } = useToast();
+
 
     const handleSearch = () => {
         if (location.trim()) {
@@ -19,10 +24,34 @@ export default function VetFinderPage() {
     };
     
     const handleDetectLocation = () => {
-        // In a real app, this would use the browser's geolocation API
-        const detectedLocation = 'New York, NY';
-        setLocation(detectedLocation);
-        setSearchQuery(detectedLocation);
+        setIsDetecting(true);
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const detectedLocation = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+                    setLocation(detectedLocation);
+                    setSearchQuery(detectedLocation);
+                    setIsDetecting(false);
+                },
+                (error) => {
+                    console.error("Geolocation error:", error);
+                     toast({
+                        variant: "destructive",
+                        title: "Location Error",
+                        description: "Could not detect your location. Please ensure you have granted permission and try again.",
+                    });
+                    setIsDetecting(false);
+                }
+            );
+        } else {
+             toast({
+                variant: "destructive",
+                title: "Unsupported Browser",
+                description: "Your browser does not support geolocation.",
+            });
+            setIsDetecting(false);
+        }
     };
 
     return (
@@ -43,11 +72,15 @@ export default function VetFinderPage() {
                             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                         />
                         <div className="flex gap-2">
-                            <Button onClick={handleSearch} className="w-full sm:w-auto">
+                            <Button onClick={handleSearch} className="w-full sm:w-auto" disabled={isDetecting}>
                                 <Search className="mr-2 h-4 w-4" /> Search
                             </Button>
-                            <Button variant="outline" onClick={handleDetectLocation} className="w-full sm:w-auto">
-                                <MapPin className="mr-2 h-4 w-4" /> Detect Location
+                            <Button variant="outline" onClick={handleDetectLocation} className="w-full sm:w-auto" disabled={isDetecting}>
+                                {isDetecting ? (
+                                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Detecting...</>
+                                ) : (
+                                    <><MapPin className="mr-2 h-4 w-4" /> Detect Location</>
+                                )}
                             </Button>
                         </div>
                     </div>
