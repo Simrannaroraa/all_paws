@@ -15,6 +15,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface UserDetails {
     gender: string;
@@ -24,10 +25,11 @@ interface UserDetails {
 }
 
 export default function ProfilePage() {
-    const { user, signOut, setUser: setAuthUser } = useAuth();
+    const { user, signOut, setUser: setAuthUser, loading: authLoading } = useAuth();
     const { toast } = useToast();
     
     const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
+    const [detailsLoading, setDetailsLoading] = useState(true);
     const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     
@@ -49,13 +51,16 @@ export default function ProfilePage() {
                     setEditAge(data.age?.toString() || '');
                     setEditGender(data.gender || '');
                 }
+                setDetailsLoading(false);
             });
 
             return () => {
                 unsubscribeUser();
             };
+        } else if (!authLoading) {
+            setDetailsLoading(false);
         }
-    }, [user]);
+    }, [user, authLoading]);
 
     const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -131,7 +136,7 @@ export default function ProfilePage() {
                            <label htmlFor="avatar-upload" className="cursor-pointer group relative">
                                 <Avatar className="w-24 h-24 border-2 border-primary/50">
                                     {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user?.name} />}
-                                    <AvatarFallback className="text-3xl">{user?.name.charAt(0)}</AvatarFallback>
+                                    <AvatarFallback className="text-3xl">{user?.name?.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                     {isUploadingAvatar ? <Loader2 className="h-6 w-6 text-white animate-spin"/> : <Upload className="h-6 w-6 text-white" />}
@@ -139,30 +144,51 @@ export default function ProfilePage() {
                            </label>
                            <input id="avatar-upload" type="file" className="sr-only" accept="image/*" onChange={handleAvatarFileChange} disabled={isUploadingAvatar} />
                         </div>
-                        <div className="grid grid-cols-2 gap-4 flex-1">
-                            <div>
-                                <Label htmlFor="name">Name</Label>
-                                <Input id="name" value={userDetails?.name || ''} disabled />
+                        {detailsLoading ? (
+                             <div className="grid grid-cols-2 gap-4 flex-1">
+                                <div>
+                                    <Label>Name</Label>
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
+                                <div>
+                                    <Label>Email</Label>
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
+                                <div>
+                                    <Label>Age</Label>
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
+                                 <div>
+                                    <Label>Gender</Label>
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
                             </div>
-                            <div>
-                                <Label htmlFor="email">Email</Label>
-                                <Input id="email" type="email" value={user?.email || ''} disabled />
+                        ) : (
+                            <div className="grid grid-cols-2 gap-4 flex-1">
+                                <div>
+                                    <Label htmlFor="name">Name</Label>
+                                    <Input id="name" value={userDetails?.name || ''} disabled />
+                                </div>
+                                <div>
+                                    <Label htmlFor="email">Email</Label>
+                                    <Input id="email" type="email" value={user?.email || ''} disabled />
+                                </div>
+                                <div>
+                                    <Label htmlFor="age">Age</Label>
+                                    <Input id="age" value={userDetails?.age || ''} disabled />
+                                </div>
+                                 <div>
+                                    <Label htmlFor="gender">Gender</Label>
+                                    <Input id="gender" value={userDetails?.gender || ''} disabled />
+                                </div>
                             </div>
-                            <div>
-                                <Label htmlFor="age">Age</Label>
-                                <Input id="age" value={userDetails?.age || ''} disabled />
-                            </div>
-                             <div>
-                                <Label htmlFor="gender">Gender</Label>
-                                <Input id="gender" value={userDetails?.gender || ''} disabled />
-                            </div>
-                        </div>
+                        )}
                     </div>
                 </CardContent>
                 <CardFooter className="justify-between">
                      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                         <DialogTrigger asChild>
-                            <Button variant="outline">
+                            <Button variant="outline" disabled={detailsLoading}>
                                 <Edit className="mr-2 h-4 w-4" /> Edit Profile
                             </Button>
                         </DialogTrigger>
@@ -201,4 +227,5 @@ export default function ProfilePage() {
             </Card>
         </div>
     );
-}
+
+    
