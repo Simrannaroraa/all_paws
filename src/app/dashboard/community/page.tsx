@@ -6,8 +6,20 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Image from 'next/image';
-import { Heart, MessageCircle, PlusCircle, Sparkles, Upload, ThumbsUp, Send } from 'lucide-react';
+import { Heart, MessageCircle, PlusCircle, Sparkles, Upload, ThumbsUp, Send, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
@@ -16,7 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { db, storage } from '@/lib/firebase';
-import { collection, query, onSnapshot, orderBy, addDoc, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { collection, query, onSnapshot, orderBy, addDoc, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, Timestamp, deleteDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -151,6 +163,16 @@ export default function CommunityPage() {
             setIsUploading(false);
         }
     };
+    
+    const handleDeletePost = async (postId: string) => {
+        try {
+            await deleteDoc(doc(db, 'communityPosts', postId));
+            toast({ title: 'Success', description: 'Post has been deleted.' });
+        } catch (error) {
+            console.error("Error deleting post:", error);
+            toast({ variant: "destructive", title: "Error", description: "Could not delete post." });
+        }
+    };
 
     const handleLike = async (postId: string) => {
         if (!user) return;
@@ -246,9 +268,41 @@ export default function CommunityPage() {
                                     <AvatarImage src={post.author.avatarUrl} alt={post.author.name} />
                                     <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <div>
+                                <div className="flex-1">
                                     <CardTitle className="text-base">{post.author.name}</CardTitle>
                                 </div>
+                                {user && user.uid === post.author.uid && (
+                                    <AlertDialog>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <AlertDialogTrigger asChild>
+                                                    <DropdownMenuItem className="text-destructive">
+                                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                    </DropdownMenuItem>
+                                                </AlertDialogTrigger>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete your post.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDeletePost(post.id)} className="bg-destructive hover:bg-destructive/90">
+                                                    Delete
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                )}
                             </CardHeader>
                             <CardContent className="px-4 pb-4 space-y-4 flex-1">
                                 <p className="text-sm">{post.content}</p>
@@ -306,6 +360,8 @@ export default function CommunityPage() {
         </div>
     );
 }
+
+    
 
     
 
