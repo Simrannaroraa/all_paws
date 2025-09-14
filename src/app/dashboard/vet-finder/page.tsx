@@ -27,12 +27,32 @@ export default function VetFinderPage() {
         setIsDetecting(true);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
+                async (position) => {
                     const { latitude, longitude } = position.coords;
-                    const detectedLocation = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-                    setLocation(detectedLocation);
-                    setSearchQuery(detectedLocation);
-                    setIsDetecting(false);
+                    
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                        const data = await response.json();
+                        
+                        const city = data.address.city || data.address.town || data.address.village || 'your location';
+                        
+                        setLocation(city);
+                        setSearchQuery(city);
+
+                    } catch (apiError) {
+                        console.error("Reverse geocoding error:", apiError);
+                        // Fallback to coordinates if API fails
+                        const detectedLocation = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+                        setLocation(detectedLocation);
+                        setSearchQuery(detectedLocation);
+                        toast({
+                            variant: "destructive",
+                            title: "Could not fetch city name",
+                            description: "Displaying coordinates instead.",
+                        });
+                    } finally {
+                        setIsDetecting(false);
+                    }
                 },
                 (error) => {
                     console.error("Geolocation error:", error);
