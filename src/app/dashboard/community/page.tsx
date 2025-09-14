@@ -122,7 +122,7 @@ export default function CommunityPage() {
                 imageUrl = await getDownloadURL(snapshot.ref);
             }
 
-            await addDoc(collection(db, 'communityPosts'), {
+            const postData: any = {
                 author: {
                     name: user.name,
                     avatarUrl: user.avatarUrl || `https://picsum.photos/seed/${user.name}/100/100`,
@@ -130,10 +130,15 @@ export default function CommunityPage() {
                 },
                 timestamp: serverTimestamp(),
                 content: newPostContent,
-                imageUrl,
                 likes: 0,
                 likedBy: [],
-            });
+            };
+
+            if (imageUrl) {
+                postData.imageUrl = imageUrl;
+            }
+
+            await addDoc(collection(db, 'communityPosts'), postData);
 
             setNewPostContent('');
             setNewPostImage(null);
@@ -301,3 +306,5 @@ export default function CommunityPage() {
         </div>
     );
 }
+
+    
