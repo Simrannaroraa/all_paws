@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +11,10 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const Map = dynamic(() => import('@/components/map'), { 
+const Map = memo(dynamic(() => import('@/components/map'), { 
     ssr: false,
     loading: () => <Skeleton className="w-full h-full" />
-});
+}));
 
 export default function VetFinderPage() {
     const [locationInput, setLocationInput] = useState('');
