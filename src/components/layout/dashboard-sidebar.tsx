@@ -34,12 +34,15 @@ const mainMenuItems = [
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
   { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
-  { href: "/dashboard/saved-pets", label: "Saved Pets", icon: <Bookmark /> },
-  { href: "/dashboard/history", label: "History", icon: <History /> },
 ];
 
 const communityMenuItem = { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> };
-const profileMenuItem = { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> };
+
+const userMenuItems = [
+    { href: "/dashboard/saved-pets", label: "Saved Pets", icon: <Bookmark /> },
+    { href: "/dashboard/history", label: "History", icon: <History /> },
+    { href: "/dashboard/profile", label: "Profile", icon: <UserIcon /> },
+];
 
 
 export function DashboardSidebar({ children }: { children: React.ReactNode }) {
@@ -88,17 +91,19 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
            <SidebarFooter>
               <SidebarSeparator />
               <SidebarMenu>
-                 <SidebarMenuItem key={profileMenuItem.href}>
-                  <SidebarMenuButton
-                    onClick={() => router.push(profileMenuItem.href)}
-                    isActive={pathname === profileMenuItem.href}
-                    tooltip={profileMenuItem.label}
-                    className="justify-start"
-                  >
-                    {profileMenuItem.icon}
-                    <span>{profileMenuItem.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
+                 {userMenuItems.map((item) => (
+                    <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                        onClick={() => router.push(item.href)}
+                        isActive={pathname === item.href}
+                        tooltip={item.label}
+                        className="justify-start"
+                    >
+                        {item.icon}
+                        <span>{item.label}</span>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                ))}
               </SidebarMenu>
           </SidebarFooter>
         </Sidebar>
