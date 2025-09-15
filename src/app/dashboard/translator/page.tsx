@@ -52,43 +52,50 @@ export default function TranslatorPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const cleanupCamera = () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-          const stream = videoRef.current.srcObject as MediaStream;
-          stream.getTracks().forEach(track => track.stop());
-      }
-      setHasCameraPermission(null);
-  };
   
   useEffect(() => {
-    return () => cleanupCamera();
-  }, []);
-
-  const openCamera = async () => {
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    const getCameraPermission = async () => {
+      if (isCameraOpen) {
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-            }
-            setHasCameraPermission(true);
-            setIsCameraOpen(true);
-        } catch (err) {
-            console.error("Error accessing camera: ", err);
-            setHasCameraPermission(false);
-            toast({
-                variant: 'destructive',
-                title: 'Camera Access Denied',
-                description: 'Please enable camera permissions in your browser settings.',
-            });
+          const stream = await navigator.mediaDevices.getUserMedia({video: true});
+          setHasCameraPermission(true);
+  
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+          toast({
+            variant: 'destructive',
+            title: 'Camera Access Denied',
+            description: 'Please enable camera permissions in your browser settings to use this app.',
+          });
         }
-    }
+      }
+    };
+  
+    getCameraPermission();
+
+    // Cleanup function
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, [isCameraOpen, toast]);
+
+
+  const openCamera = () => {
+      setFile(null);
+      setPreview(null);
+      setIsCameraOpen(true);
   };
 
   const closeCamera = () => {
-      cleanupCamera();
       setIsCameraOpen(false);
+      setHasCameraPermission(null);
   };
   
   const takePicture = () => {
@@ -191,19 +198,12 @@ export default function TranslatorPage() {
             <CardDescription>Let our AI analyze your pet's mood from their picture.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isCameraOpen ? (
-                <div className="space-y-4">
-                    <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary" autoPlay muted playsInline />
-                     {hasCameraPermission === false && (
-                        <Alert variant="destructive">
-                            <AlertCircle className="h-4 w-4" />
-                            <AlertTitle>Camera Access Denied</AlertTitle>
-                            <AlertDescription>Please enable camera access in your browser settings to use this feature.</AlertDescription>
-                        </Alert>
-                    )}
-                    <canvas ref={canvasRef} className="hidden" />
-                </div>
-            ) : (
+            <div className={cn(!isCameraOpen && 'hidden')}>
+              <video ref={videoRef} className="w-full aspect-video rounded-md bg-secondary" autoPlay muted playsInline />
+              <canvas ref={canvasRef} className="hidden" />
+            </div>
+
+            {!isCameraOpen && (
                  <div
                     onDragEnter={handleDrag} 
                     onDragOver={handleDrag} 
@@ -225,22 +225,35 @@ export default function TranslatorPage() {
                    <Input id="picture" type="file" accept="image/*" onChange={handleFileChange} className="mt-4" />
                 </div>
             )}
-             <div className="flex items-center gap-2">
-                <div className="flex-1 border-t" />
-                <span className="text-xs text-muted-foreground">OR</span>
-                <div className="flex-1 border-t" />
-            </div>
-             {isCameraOpen ? (
+             
+            { hasCameraPermission === false && isCameraOpen && (
+                <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Camera Access Denied</AlertTitle>
+                    <AlertDescription>Please enable camera access in your browser settings to use this feature.</AlertDescription>
+                </Alert>
+            )}
+
+            {!isCameraOpen && (
+                <>
+                <div className="flex items-center gap-2">
+                    <div className="flex-1 border-t" />
+                    <span className="text-xs text-muted-foreground">OR</span>
+                    <div className="flex-1 border-t" />
+                </div>
+                <Button onClick={openCamera} variant="outline" className="w-full"><Video className="mr-2 h-4 w-4"/>Use Webcam</Button>
+                </>
+            )}
+
+             {isCameraOpen && (
                 <div className="flex gap-2">
-                    <Button onClick={takePicture} className="w-full" disabled={hasCameraPermission === false}><Camera className="mr-2 h-4 w-4"/>Take Picture</Button>
+                    <Button onClick={takePicture} className="w-full" disabled={!hasCameraPermission}><Camera className="mr-2 h-4 w-4"/>Take Picture</Button>
                     <Button onClick={closeCamera} variant="outline" className="w-full"><XCircle className="mr-2 h-4 w-4"/>Close Camera</Button>
                 </div>
-             ) : (
-                <Button onClick={openCamera} variant="outline" className="w-full"><Video className="mr-2 h-4 w-4"/>Use Webcam</Button>
              )}
           </CardContent>
           <CardFooter>
-            <Button onClick={handleTranslate} disabled={loading || !file} className="w-full">
+            <Button onClick={handleTranslate} disabled={loading || (!file && !isCameraOpen)} className="w-full">
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Translating...
@@ -303,4 +316,3 @@ export default function TranslatorPage() {
   );
 }
 
-    
