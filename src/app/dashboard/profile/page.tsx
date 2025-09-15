@@ -54,6 +54,9 @@ export default function ProfilePage() {
                     setEditAge(data.age?.toString() || '');
                     setEditGender(data.gender || '');
                     setEditAvatarPreview(data.avatarUrl || user.avatarUrl || null);
+                } else {
+                    // Handle case where user doc might not exist yet
+                    setEditName(user.name);
                 }
                 setDetailsLoading(false);
             });
@@ -105,9 +108,10 @@ export default function ProfilePage() {
                 gender: editGender,
             };
 
+            let newAvatarUrl: string | undefined = undefined;
             if (editAvatarFile) {
-                const avatarUrl = await handleAvatarUpload(editAvatarFile);
-                updatedData.avatarUrl = avatarUrl;
+                newAvatarUrl = await handleAvatarUpload(editAvatarFile);
+                updatedData.avatarUrl = newAvatarUrl;
             }
 
             const userDocRef = doc(db, 'users', user.uid);
@@ -118,13 +122,13 @@ export default function ProfilePage() {
                 return { 
                     ...prevUser, 
                     name: updatedData.name,
-                    avatarUrl: updatedData.avatarUrl || prevUser.avatarUrl,
+                    avatarUrl: newAvatarUrl || prevUser.avatarUrl,
                 };
             });
             
             toast({ title: "Profile updated successfully!" });
             setIsEditModalOpen(false);
-            setEditAvatarFile(null);
+            setEditAvatarFile(null); // Clear the file after upload
         } catch (error) {
             console.error("Error updating profile: ", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to update profile.' });
