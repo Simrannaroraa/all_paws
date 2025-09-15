@@ -12,7 +12,7 @@ import { usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/header';
 import { ReminderProvider } from '@/contexts/reminder-context';
 import { SavedPetsProvider } from '@/contexts/saved-pets-context';
-import 'leaflet/dist/leaflet.css';
+
 
 
 const poppins = Poppins({
