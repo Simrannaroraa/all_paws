@@ -18,7 +18,8 @@ const Map = dynamic(() => import('@/components/map'), {
 
 export default function VetFinderPage() {
     const [locationInput, setLocationInput] = useState('');
-    const [mapCenter, setMapCenter] = useState<[number, number] | null>([51.505, -0.09]); // Default to London
+    const [mapCenter, setMapCenter] = useState<[number, number] | null>(null);
+    const [zoom, setZoom] = useState(2); // Start with a zoomed-out view
     const [searchedLocation, setSearchedLocation] = useState<string | null>(null);
     const [isSearching, setIsSearching] = useState(false);
     const [isDetecting, setIsDetecting] = useState(false);
@@ -37,6 +38,7 @@ export default function VetFinderPage() {
             if (data && data.length > 0) {
                 const { lat, lon, display_name } = data[0];
                 setMapCenter([parseFloat(lat), parseFloat(lon)]);
+                setZoom(13);
                 setSearchedLocation(display_name);
             } else {
                 toast({
@@ -63,10 +65,21 @@ export default function VetFinderPage() {
         setIsDetecting(true);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
+                async (position) => {
                     const { latitude, longitude } = position.coords;
                     setMapCenter([latitude, longitude]);
-                    setSearchedLocation("Your Current Location");
+                    setZoom(13);
+                    
+                    // Reverse geocode to get the city name
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                        const data = await response.json();
+                        setSearchedLocation(data.display_name || "Your Current Location");
+                    } catch (error) {
+                        console.error("Reverse geocoding error:", error);
+                        setSearchedLocation("Your Current Location");
+                    }
+                    
                     setIsDetecting(false);
                 },
                 (error) => {
@@ -122,14 +135,7 @@ export default function VetFinderPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="w-full h-96 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
-                        {mapCenter ? (
-                            <Map center={mapCenter} zoom={13} />
-                        ) : (
-                            <div className="text-muted-foreground text-center">
-                                <MapPin className="mx-auto h-12 w-12" />
-                                <p>Search for a location to see the map</p>
-                            </div>
-                        )}
+                       <Map center={mapCenter || [30, 0]} zoom={mapCenter ? zoom : 2} />
                     </div>
                 </CardContent>
                 {searchedLocation && (
