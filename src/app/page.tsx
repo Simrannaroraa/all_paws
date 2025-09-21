@@ -26,11 +26,6 @@ const features = [
     href: '/features#matchmaker',
   },
   {
-    icon: <MessageSquare className="h-8 w-8 text-primary" />,
-    title: 'Community Forum',
-    href: '/features#community',
-  },
-  {
     icon: <MapPin className="h-8 w-8 text-primary" />,
     title: 'Vet Finder',
     href: '/features#vet-finder',

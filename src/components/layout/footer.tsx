@@ -71,7 +71,6 @@ export function Footer() {
                         <h3 className="font-semibold">Quick Links</h3>
                         <Link href="/features" className="hover:text-primary transition-colors">Features</Link>
                         <Link href="/about" className="hover:text-primary transition-colors">About</Link>
-                        <Link href="/dashboard/community" className="hover:text-primary transition-colors">Community</Link>
                     </div>
                      <div className="grid gap-2 text-sm">
                         <h3 className="font-semibold">Connect</h3>

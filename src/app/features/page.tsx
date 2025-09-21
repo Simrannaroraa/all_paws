@@ -31,14 +31,6 @@ const features = [
     href: '/dashboard/matchmaker'
   },
   {
-    id: 'community',
-    icon: <MessageSquare className="h-8 w-8 text-primary" />,
-    title: 'Community Forum',
-    description: "Join a vibrant community of fellow pet lovers. Share stories, post pictures of your adorable pets, ask for advice, and connect with people who are as passionate about animals as you are. It’s the perfect place to learn, share, and make new friends who understand the joys and challenges of owning a cat or dog. From training tips to cute photo-sharing, our community is your go-to hub.",
-    imageId: 'community-1',
-    href: '/dashboard/community'
-  },
-  {
     id: 'vet-finder',
     icon: <MapPin className="h-8 w-8 text-primary" />,
     title: 'Vet Finder',

@@ -36,8 +36,6 @@ const mainMenuItems = [
   { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
 ];
 
-const communityMenuItem = { href: "/dashboard/community", label: "Community", icon: <MessageSquare /> };
-
 const userMenuItems = [
     { href: "/dashboard/saved-pets", label: "Saved Pets", icon: <Bookmark /> },
     { href: "/dashboard/history", label: "History", icon: <History /> },
@@ -69,24 +67,6 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
-
-             <SidebarGroup>
-                <SidebarGroupLabel className="text-xs text-muted-foreground pl-2">Explore</SidebarGroupLabel>
-                 <SidebarMenu>
-                     <SidebarMenuItem key={communityMenuItem.href}>
-                        <SidebarMenuButton
-                            onClick={() => router.push(communityMenuItem.href)}
-                            isActive={pathname === communityMenuItem.href}
-                            tooltip={communityMenuItem.label}
-                            className="justify-start"
-                        >
-                            {communityMenuItem.icon}
-                            <span>{communityMenuItem.label}</span>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarGroup>
-
           </SidebarContent>
            <SidebarFooter>
               <SidebarSeparator />

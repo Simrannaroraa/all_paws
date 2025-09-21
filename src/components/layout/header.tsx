@@ -32,7 +32,6 @@ import { ScrollArea } from '../ui/scroll-area';
 const navLinks = [
   { href: '/', label: 'Home' },
   { href: '/features', label: 'Features' },
-  { href: '/dashboard/community', label: 'Community' },
   { href: '/about', label: 'About' },
 ];
 
