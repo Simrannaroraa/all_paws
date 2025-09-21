@@ -2,6 +2,7 @@
 "use client"
 
 import './globals.css';
+import 'leaflet/dist/leaflet.css';
 import {Poppins} from 'next/font/google';
 import {cn} from '@/lib/utils';
 import {AuthProvider} from '@/contexts/auth-context';
