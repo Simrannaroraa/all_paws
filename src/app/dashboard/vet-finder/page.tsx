@@ -37,14 +37,32 @@ export default function VetFinderPage() {
         setIsDetecting(true);
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    // In a real app, you would use these coordinates to find nearby vets.
-                    setTimeout(() => {
-                        const detectedLocation = "your current location";
-                        setLocationInput(detectedLocation);
-                        setSearchedLocation(detectedLocation);
+                async (position) => {
+                    const { latitude, longitude } = position.coords;
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                        const data = await response.json();
+
+                        if (data && data.address) {
+                            const detectedLocation = data.display_name || `${data.address.city || data.address.town}, ${data.address.country}`;
+                            setLocationInput(detectedLocation);
+                            setSearchedLocation(detectedLocation);
+                        } else {
+                            throw new Error("Could not find address");
+                        }
+                    } catch (error) {
+                        toast({
+                            variant: "destructive",
+                            title: "Reverse Geocoding Failed",
+                            description: "Could not determine your address from your location.",
+                        });
+                        // Fallback to coordinates
+                        const fallbackLocation = `Lat: ${latitude.toFixed(2)}, Lon: ${longitude.toFixed(2)}`;
+                        setLocationInput(fallbackLocation);
+                        setSearchedLocation(fallbackLocation);
+                    } finally {
                         setIsDetecting(false);
-                    }, 1000);
+                    }
                 },
                 (error) => {
                      toast({
