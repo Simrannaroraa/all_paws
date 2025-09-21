@@ -49,13 +49,13 @@ export function Chatbot() {
     
      useEffect(() => {
         if (viewportRef.current) {
-            viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
+            viewportRef.current.scrollTo({ top: viewportRef.current.scrollHeight, behavior: 'smooth' });
         }
-    }, [messages]);
+    }, [messages, loading]);
 
 
     return (
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-h-0">
             <ScrollArea className="flex-1 p-6" viewportRef={viewportRef}>
                 <div className="space-y-6">
                     {messages.map((message, index) => (
