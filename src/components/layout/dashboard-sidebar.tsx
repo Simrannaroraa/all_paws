@@ -32,6 +32,7 @@ const mainMenuItems = [
   { href: "/dashboard/translator", label: "Translator", icon: <Languages /> },
   { href: "/dashboard/health", label: "Health Scan", icon: <HeartPulse /> },
   { href: "/dashboard/matchmaker", label: "Matchmaker", icon: <Puzzle /> },
+  { href: "/dashboard/chatbot", label: "AI Chatbot", icon: <MessageSquare /> },
   { href: "/dashboard/vet-finder", label: "Vet Finder", icon: <MapPin /> },
   { href: "/dashboard/reminders", label: "Reminders", icon: <CalendarCheck /> },
 ];
@@ -94,3 +95,5 @@ export function DashboardSidebar({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
+
+    

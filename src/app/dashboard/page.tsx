@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from 'next/link';
-import { ArrowRight, Camera, PawPrint, Trash2, HeartPulse, Upload, Loader2 } from "lucide-react";
+import { ArrowRight, Camera, PawPrint, Trash2, HeartPulse, Upload, Loader2, MessageSquare } from "lucide-react";
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { db, storage } from "@/lib/firebase";
@@ -46,6 +46,12 @@ const quickActions = [
         description: "Take our quiz to find the perfect companion.",
         href: "/dashboard/matchmaker",
         icon: <PawPrint className="w-6 h-6 text-primary" />,
+    },
+    {
+        title: "AI Chatbot",
+        description: "Ask our AI assistant for quick pet care advice.",
+        href: "/dashboard/chatbot",
+        icon: <MessageSquare className="w-6 h-6 text-primary" />,
     }
 ]
 
@@ -163,7 +169,7 @@ export default function DashboardPage() {
                 </p>
             </div>
             
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 {quickActions.map(action => (
                      <Card key={action.title} className="flex flex-col justify-between hover:shadow-lg transition-shadow">
                         <CardHeader>
@@ -298,5 +304,7 @@ export default function DashboardPage() {
         </div>
     );
 }
+
+    
 
     
