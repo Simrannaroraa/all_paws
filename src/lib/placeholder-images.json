@@ -34,8 +34,8 @@
     {
       "id": "pet-5",
       "description": "A happy dog with its owner",
-      "imageUrl": "https://images.unsplash.com/photo-1563460716037-460a3ad24ba9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjYXQlMjBkb2d8ZW58MHx8fHwxNzU3NzAyMzUwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "dog owner"
+      "imageUrl": "https://images.unsplash.com/photo-1684369175833-4b445ad6bfb5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMnx8cGV0JTIwY2hhdGJvdHxlbnwwfHx8fDE3NTg0ODE5Mzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pet chatbot"
     },
     {
       "id": "pet-6",
