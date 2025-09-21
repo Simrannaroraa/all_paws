@@ -29,7 +29,7 @@ import { format } from 'date-fns';
 import { Checkbox } from '../ui/checkbox';
 import { ScrollArea } from '../ui/scroll-area';
 
-const navLinks = [
+let navLinks = [
   { href: '/', label: 'Home' },
   { href: '/features', label: 'Features' },
   { href: '/about', label: 'About' },
@@ -59,6 +59,8 @@ export function Header() {
   
   const isDashboard = pathname.startsWith('/dashboard');
 
+  const currentNavLinks = user ? [...navLinks, { href: '/dashboard', label: 'Dashboard'}] : navLinks;
+
   return (
     <header className={cn(
       "sticky top-0 z-50 w-full transition-all duration-300",
@@ -67,13 +69,13 @@ export function Header() {
       <div className="container flex h-20 items-center px-4 md:px-6">
         <Logo />
         <nav className="hidden md:flex items-center justify-center gap-6 text-sm font-medium flex-1">
-          {navLinks.map((link) => (
+          {currentNavLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
                 "transition-colors hover:text-primary",
-                pathname === link.href ? "text-primary font-semibold" : "text-muted-foreground"
+                pathname.startsWith(link.href) && link.href !== '/' || pathname === link.href ? "text-primary font-semibold" : "text-muted-foreground"
               )}
             >
               {link.label}
@@ -187,13 +189,13 @@ export function Header() {
                 <div className="flex flex-col gap-6 p-6">
                   <Logo />
                   <nav className="flex flex-col gap-4 text-lg font-medium">
-                    {navLinks.map((link) => (
+                    {currentNavLinks.map((link) => (
                       <Link
                         key={link.href}
                         href={link.href}
                         className={cn(
                           "transition-colors hover:text-primary",
-                          pathname === link.href ? "text-primary" : "text-muted-foreground"
+                          pathname.startsWith(link.href) && link.href !== '/' || pathname === link.href ? "text-primary" : "text-muted-foreground"
                         )}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
