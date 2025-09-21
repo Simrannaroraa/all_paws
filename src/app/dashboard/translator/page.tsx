@@ -43,6 +43,7 @@ export default function TranslatorPage() {
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<PetMoodTranslatorOutput | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
   const { user } = useAuth();
   const [isDragging, setIsDragging] = useState(false);
@@ -121,6 +122,7 @@ export default function TranslatorPage() {
       setFile(selectedFile);
       setPreview(URL.createObjectURL(selectedFile));
       setResult(null);
+      setError(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -160,6 +162,7 @@ export default function TranslatorPage() {
     }
     setLoading(true);
     setResult(null);
+    setError(null);
 
     try {
       const photoDataUri = await fileToDataURI(file);
@@ -176,13 +179,13 @@ export default function TranslatorPage() {
         createdAt: serverTimestamp(),
       });
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast({
-        variant: "destructive",
-        title: "Translation Failed",
-        description: "The AI could not process your request. Please try again.",
-      });
+      if (error.message.includes('503') || error.message.includes('overloaded')) {
+          setError("The model is overloaded. Please try again in a few seconds.");
+      } else {
+          setError("The AI could not process your request. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -252,7 +255,7 @@ export default function TranslatorPage() {
                 </div>
              )}
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex-col items-stretch">
             <Button onClick={handleTranslate} disabled={loading || (!file && !isCameraOpen)} className="w-full">
               {loading ? (
                 <>
@@ -264,6 +267,9 @@ export default function TranslatorPage() {
                 </>
               )}
             </Button>
+            {error && (
+                <p className="text-sm text-destructive mt-2 text-center">{error}</p>
+            )}
           </CardFooter>
         </Card>
       </div>
@@ -315,4 +321,3 @@ export default function TranslatorPage() {
     </div>
   );
 }
-
