@@ -40,7 +40,9 @@ export default function VetFinderPage() {
                 (position) => {
                     // In a real app, you would use these coordinates to find nearby vets.
                     setTimeout(() => {
-                        setSearchedLocation("your current location");
+                        const detectedLocation = "your current location";
+                        setLocationInput(detectedLocation);
+                        setSearchedLocation(detectedLocation);
                         setIsDetecting(false);
                     }, 1000);
                 },
