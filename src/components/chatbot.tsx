@@ -23,7 +23,8 @@ export function Chatbot() {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const { user } = useAuth();
-    const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const viewportRef = useRef<HTMLDivElement>(null);
+
 
     const handleSend = async () => {
         if (!input.trim()) return;
@@ -46,19 +47,16 @@ export function Chatbot() {
         }
     };
     
-    useEffect(() => {
-       // This is a workaround to scroll to bottom in a ScrollArea
-       setTimeout(() => {
-            const viewport = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
-            if (viewport) {
-                viewport.scrollTop = viewport.scrollHeight;
-            }
-       }, 100);
+     useEffect(() => {
+        if (viewportRef.current) {
+            viewportRef.current.scrollTop = viewportRef.current.scrollHeight;
+        }
     }, [messages]);
+
 
     return (
         <div className="flex-1 flex flex-col">
-            <ScrollArea className="flex-1 p-6" ref={scrollAreaRef}>
+            <ScrollArea className="flex-1 p-6" viewportRef={viewportRef}>
                 <div className="space-y-6">
                     {messages.map((message, index) => (
                         <div
@@ -133,3 +131,4 @@ export function Chatbot() {
         </div>
     );
 }
+
