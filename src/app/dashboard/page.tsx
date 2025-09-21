@@ -47,12 +47,6 @@ const quickActions = [
         href: "/dashboard/matchmaker",
         icon: <PawPrint className="w-6 h-6 text-primary" />,
     },
-    {
-        title: "AI Chatbot",
-        description: "Ask our AI assistant for quick pet care advice.",
-        href: "/dashboard/chatbot",
-        icon: <MessageSquare className="w-6 h-6 text-primary" />,
-    }
 ]
 
 interface Pet {
