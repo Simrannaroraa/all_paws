@@ -46,6 +46,14 @@ const features = [
     imageId: 'reminders-1',
     href: '/dashboard/reminders'
   },
+  {
+    id: 'chatbot',
+    icon: <MessageSquare className="h-8 w-8 text-primary" />,
+    title: 'AI Chatbot',
+    description: "Have a quick question about your pet's health, diet, or behavior? Our AI Chatbot is available 24/7 to provide instant, helpful answers. Powered by a vast database of veterinary knowledge, it's like having a pet care expert in your pocket. Get immediate advice and reliable information whenever you need it most, ensuring you can always make the best decisions for your furry family member.",
+    imageId: 'pet-5',
+    href: '/dashboard/chatbot'
+  },
 ];
 
 

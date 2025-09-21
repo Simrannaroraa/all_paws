@@ -34,6 +34,11 @@ const features = [
     icon: <CalendarCheck className="h-8 w-8 text-primary" />,
     title: 'Reminders',
     href: '/features#reminders',
+  },
+  {
+    icon: <MessageSquare className="h-8 w-8 text-primary" />,
+    title: 'AI Chatbot',
+    href: '/dashboard/chatbot',
   }
 ];
 
