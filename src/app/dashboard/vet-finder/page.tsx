@@ -1,28 +1,22 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
-import dynamic from 'next/dynamic';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Search, Loader2 } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
-
-// Dynamically import the Map component to avoid SSR issues with Leaflet
-const Map = dynamic(() => import('@/components/map'), { 
-    loading: () => <p>A map is loading...</p>,
-    ssr: false 
-});
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function VetFinderPage() {
     const [locationInput, setLocationInput] = useState('');
     const [searchedLocation, setSearchedLocation] = useState<string | null>(null);
     const [isSearching, setIsSearching] = useState(false);
     const [isDetecting, setIsDetecting] = useState(false);
-    const [mapCenter, setMapCenter] = useState<[number, number]>([51.505, -0.09]);
-    const [mapZoom, setMapZoom] = useState(2); // Initial zoom to show the world
     const { toast } = useToast();
+    const vetMapImage = PlaceHolderImages.find(p => p.id === 'vet-map-1');
     
     const handleSearch = async (query: string) => {
         if (!query.trim()) return;
@@ -32,9 +26,7 @@ export default function VetFinderPage() {
             const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`);
             const data = await response.json();
             if (data && data.length > 0) {
-                const { lat, lon, display_name } = data[0];
-                setMapCenter([parseFloat(lat), parseFloat(lon)]);
-                setMapZoom(13); // Zoom in on the searched location
+                const { display_name } = data[0];
                 setSearchedLocation(display_name);
             } else {
                  toast({
@@ -60,8 +52,6 @@ export default function VetFinderPage() {
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     const { latitude, longitude } = position.coords;
-                    setMapCenter([latitude, longitude]);
-                    setMapZoom(13);
                     
                     try {
                         const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
@@ -139,17 +129,19 @@ export default function VetFinderPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="w-full h-96 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
-                        <Map center={mapCenter} zoom={mapZoom} />
+                        {vetMapImage && <Image
+                            src={vetMapImage.imageUrl}
+                            alt={vetMapImage.description}
+                            data-ai-hint={vetMapImage.imageHint}
+                            width={600}
+                            height={400}
+                            className="object-cover w-full h-full"
+                        />}
                     </div>
                 </CardContent>
                 {searchedLocation && (
-                    <CardFooter className="flex-col items-start gap-4">
+                    <CardFooter>
                         <p className="text-sm text-muted-foreground">Showing results for clinics near: <span className="font-semibold text-foreground">{searchedLocation}</span></p>
-                        <Button asChild className="w-full">
-                            <a href={`https://www.google.com/search?q=pet+clinics+near+${encodeURIComponent(searchedLocation)}`} target="_blank" rel="noopener noreferrer">
-                                Learn More on Google
-                            </a>
-                        </Button>
                     </CardFooter>
                 )}
             </Card>
