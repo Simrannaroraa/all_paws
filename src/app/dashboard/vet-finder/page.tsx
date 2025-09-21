@@ -9,6 +9,12 @@ import { Input } from "@/components/ui/input";
 import { MapPin, Search, Loader2 } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 
+// Dynamically import the Map component to avoid SSR issues with Leaflet
+const Map = dynamic(() => import('@/components/map'), { 
+    loading: () => <p>A map is loading...</p>,
+    ssr: false 
+});
+
 export default function VetFinderPage() {
     const [locationInput, setLocationInput] = useState('');
     const [searchedLocation, setSearchedLocation] = useState<string | null>(null);
@@ -18,12 +24,6 @@ export default function VetFinderPage() {
     const [mapZoom, setMapZoom] = useState(2); // Initial zoom to show the world
     const { toast } = useToast();
     
-    // Dynamically import the Map component to avoid SSR issues with Leaflet
-    const Map = useMemo(() => dynamic(() => import('@/components/map'), { 
-        loading: () => <p>A map is loading...</p>,
-        ssr: false 
-    }), []);
-
     const handleSearch = async (query: string) => {
         if (!query.trim()) return;
         
