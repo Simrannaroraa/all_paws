@@ -98,13 +98,13 @@ export default function RemindersPage() {
             return (
                 <div className="relative">
                     <button ref={ref} {...buttonProps}>
-                        <DayContent {...props} />
+                        <DayContent {...(props as any)} />
                     </button>
                     {hasReminder && <PawPrint className="absolute bottom-1 right-1 h-3 w-3 text-primary/50 pointer-events-none" />}
                 </div>
             );
         }
-        return <div {...divProps}><DayContent {...props} /></div>;
+        return <div {...divProps}><DayContent {...(props as any)} /></div>;
     }
 
 

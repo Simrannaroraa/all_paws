@@ -37,7 +37,7 @@ export default function MatchmakerPage() {
 
     const handleOwnerTypeSelect = (type: 'first-time' | 'owner') => {
         setOwnerType(type);
-        setQuestions(petMatcherQuestions[type]);
+        setQuestions(petMatcherQuestions[type] as PetMatcherQuestion[]);
         setStep('quiz');
     };
     

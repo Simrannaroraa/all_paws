@@ -87,7 +87,7 @@ export default function OnboardingPage() {
                 imageUrl = await getDownloadURL(snapshot.ref);
             }
 
-            await addDoc(collection(db, "pets"), {
+            await addDoc(collection(db, 'users', user.uid, 'pets'), {
                 ownerId: user.uid,
                 name: petName,
                 type: petType,
